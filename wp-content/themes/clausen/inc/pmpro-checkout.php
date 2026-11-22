@@ -58,12 +58,15 @@ function tclas_checkout_fields(): void {
 			</p>
 		<?php endif; ?>
 
+		<?php // Gift memberships are one year, no renewal (inc/gift-memberships.php). ?>
+		<?php if ( ! ( function_exists( 'tclas_gm_is_gift_checkout' ) && tclas_gm_is_gift_checkout() ) ) : ?>
 		<p class="pmpro_checkout-field">
 			<label>
 				<input type="checkbox" name="tclas_autorenew" value="1" <?php checked( ! empty( $_REQUEST['tclas_autorenew'] ) ); ?> />
 				<?php esc_html_e( 'Automatically renew my membership each year (you can cancel anytime).', 'tclas' ); ?>
 			</label>
 		</p>
+		<?php endif; ?>
 	</div>
 	<?php
 }
@@ -92,7 +95,10 @@ function tclas_checkout_level( $level ) {
 		$level->billing_amount   = $amount;
 	}
 
-	if ( ! empty( $_REQUEST['tclas_autorenew'] ) ) {
+	// A gift code is one year, paid for; never turn it into a $0 subscription.
+	$is_gift = function_exists( 'tclas_gm_for_checkout_level' ) && tclas_gm_for_checkout_level( $level );
+
+	if ( ! empty( $_REQUEST['tclas_autorenew'] ) && ! $is_gift ) {
 		// Recurring: charge the same amount yearly; the subscription keeps
 		// access active, so clear the fixed expiration to avoid double logic.
 		$level->billing_amount    = $level->initial_payment;

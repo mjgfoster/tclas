@@ -28,6 +28,9 @@ $tclas_modules = [
 	'inc/pmpro-checkout.php',
 	'inc/household-accounts.php', // Household sub-accounts: invites, cascade, "Manage Household" panel
 	'inc/member-gifts.php',       // Annual member gift: mailing list, per-year send log, labels
+	'inc/gift-memberships.php',   // Gift memberships: /gift/, Stripe, codes, delivery, reminders, admin
+	'inc/gift-card.php',          // Gift membership card PDF (TCPDF + FPDI, lib/)
+	'inc/gift-emails.php',        // Gift membership emails
 
 	'inc/brevo-integration.php',
 	'inc/brevo-health.php',       // Keepalive + health check: Brevo keys lapse after 90 days idle
