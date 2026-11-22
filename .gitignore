@@ -29,6 +29,7 @@ wp-content/wp-cache-config.php
 # ── Third-party plugins (ignore all, un-ignore ours) ─────────────────────────
 wp-content/plugins/*
 !wp-content/plugins/luxembourg-citizenship-quiz/
+!wp-content/plugins/tclas-board-report/
 
 # ── Themes (ignore bundled defaults, keep clausen) ───────────────────────────
 wp-content/themes/*

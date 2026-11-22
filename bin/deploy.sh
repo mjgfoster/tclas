@@ -9,6 +9,7 @@
 # What it deploys (and nothing else):
 #   wp-content/themes/clausen/
 #   wp-content/plugins/luxembourg-citizenship-quiz/
+#   wp-content/plugins/tclas-board-report/
 #   wp-content/mu-plugins/  (tracked files only, never deletes remote extras)
 #
 # Deliberately NOT deployed:
@@ -50,7 +51,7 @@ SHA=$(git rev-parse --short "$REF")
 
 # Warn when deploying HEAD with uncommitted changes in deploy paths — the
 # archive won't include them, which is usually not what you meant.
-if [[ "$REF" == "HEAD" ]] && ! git diff --quiet HEAD -- wp-content/themes/clausen wp-content/plugins/luxembourg-citizenship-quiz wp-content/mu-plugins; then
+if [[ "$REF" == "HEAD" ]] && ! git diff --quiet HEAD -- wp-content/themes/clausen wp-content/plugins/luxembourg-citizenship-quiz wp-content/plugins/tclas-board-report wp-content/mu-plugins; then
 	echo "WARNING: uncommitted changes in deploy paths — they will NOT be deployed." >&2
 fi
 
@@ -66,7 +67,7 @@ MODE_LABEL=$([[ $GO -eq 1 ]] && echo "DEPLOYING" || echo "DRY RUN (pass --go to 
 echo "== $MODE_LABEL: $REF ($SHA) → $REMOTE:$REMOTE_PATH"
 
 # Theme + custom plugin: exact mirrors of git (--delete prunes removed files).
-for path in wp-content/themes/clausen wp-content/plugins/luxembourg-citizenship-quiz; do
+for path in wp-content/themes/clausen wp-content/plugins/luxembourg-citizenship-quiz wp-content/plugins/tclas-board-report; do
 	echo "-- $path/"
 	rsync "${RSYNC_FLAGS[@]}" --delete \
 		"$STAGE/$path/" "$REMOTE:$REMOTE_PATH/$path/"
