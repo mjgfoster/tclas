@@ -38,6 +38,7 @@ $tclas_modules = [
 	'inc/brevo-member-sync.php',  // PMPro membership state -> Brevo attributes (MEMBER, HOUSEHOLD_MEMBER)
 	'inc/givewp-integration.php',
 	'inc/events-integration.php',
+	'inc/event-waitlist.php',     // RSVP wait list: join when full, auto-email when a seat opens
 	'inc/member-hub.php',
 	'inc/national-day.php',
 	'inc/referral.php',

@@ -13,6 +13,17 @@
 
 use Tribe\Events\Views\V2\Template_Bootstrap;
 
+// "View RSVP" (/event/{slug}/tickets) — Event Tickets' My Tickets page, where
+// a member can switch an RSVP to "Not going" and free the seat. ET normally
+// injects it via the_content inside the loop; this template renders content
+// outside the loop, so we include ET's orders view ourselves below.
+$tclas_tickets_view = is_singular( 'tribe_events' )
+	&& 'tickets' === get_query_var( 'eventDisplay', false )
+	&& class_exists( 'Tribe__Tickets__Templates' );
+if ( $tclas_tickets_view && function_exists( 'tribe_asset_enqueue_group' ) ) {
+	tribe_asset_enqueue_group( 'tribe-tickets-page-assets' );
+}
+
 get_header();
 
 $featured = function_exists( 'tclas_get_featured_event' ) ? tclas_get_featured_event() : null;
@@ -260,6 +271,15 @@ if ( is_singular( 'tribe_events' ) ) :
 					<?php endif; ?>
 				<?php endif; ?>
 
+				<?php if ( $tclas_tickets_view && is_user_logged_in() ) : ?>
+					<div class="tclas-event-rsvp tclas-event-my-rsvp">
+						<?php include Tribe__Tickets__Templates::get_template_hierarchy( 'tickets/orders.php' ); ?>
+						<p class="tclas-event-my-rsvp__back">
+							<a href="<?php echo esc_url( get_permalink( $eid ) ); ?>">&larr; <?php esc_html_e( 'Back to the event', 'tclas' ); ?></a>
+						</p>
+					</div>
+				<?php else : ?>
+
 				<div class="tclas-event-description">
 					<?php echo $description; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</div>
@@ -290,6 +310,8 @@ if ( is_singular( 'tribe_events' ) ) :
 						</div>
 					</div>
 				<?php endif; ?>
+
+				<?php endif; // end tickets view / normal view ?>
 			</div>
 
 		</div>
