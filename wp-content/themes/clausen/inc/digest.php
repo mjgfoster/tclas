@@ -178,7 +178,8 @@ function tclas_build_digest( int $user_id ) {
 
 	// ── New connections ──────────────────────────────────────────────────
 	$connections_cache = (array) ( get_user_meta( $user_id, '_tclas_connections_cache', true ) ?: [] );
-	$new_connections   = array_filter( $connections_cache, fn( $c ) => ! ( $c['seen'] ?? false ) && ! ( $c['dismissed'] ?? false ) );
+	// Only connections the digest hasn't emailed before (see tclas_digest_mark_notified()).
+	$new_connections   = array_filter( $connections_cache, fn( $c ) => ! ( $c['seen'] ?? false ) && ! ( $c['dismissed'] ?? false ) && ! ( $c['notified'] ?? false ) );
 	if ( ! empty( $new_connections ) ) {
 		$items = [];
 		foreach ( array_slice( $new_connections, 0, 3, true ) as $other_id => $conn ) {
@@ -195,6 +196,7 @@ function tclas_build_digest( int $user_id ) {
 			'items' => $items,
 			'link'  => home_url( '/member-hub/' ),
 			'cta'   => __( 'View Connections', 'tclas' ),
+			'ids'   => array_map( 'intval', array_keys( $new_connections ) ),
 		];
 	}
 
@@ -251,7 +253,26 @@ function tclas_send_digest_email( int $user_id, array $sections ): void {
 		'From: ' . $site_name . ' <' . get_option( 'admin_email' ) . '>',
 	];
 
-	wp_mail( $user->user_email, $subject, $html, $headers );
+	if ( wp_mail( $user->user_email, $subject, $html, $headers ) && ! empty( $sections['connections']['ids'] ) ) {
+		tclas_digest_mark_notified( $user_id, $sections['connections']['ids'] );
+	}
+}
+
+/**
+ * Remember which connections a digest has emailed, so next week's digest
+ * leaves them out. The member hub still lists them; this only affects email.
+ */
+function tclas_digest_mark_notified( int $user_id, array $other_ids ): void {
+	$cache = get_user_meta( $user_id, '_tclas_connections_cache', true );
+	if ( ! is_array( $cache ) ) {
+		return;
+	}
+	foreach ( $other_ids as $oid ) {
+		if ( isset( $cache[ $oid ] ) ) {
+			$cache[ $oid ]['notified'] = true;
+		}
+	}
+	update_user_meta( $user_id, '_tclas_connections_cache', $cache );
 }
 
 /**
