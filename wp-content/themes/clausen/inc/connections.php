@@ -573,6 +573,9 @@ function tclas_compute_connections( int $user_id ): array {
 			'computed_at'     => time(),
 			'seen'            => $prev['seen']      ?? false,
 			'dismissed'       => $prev['dismissed'] ?? false,
+			// Set by the weekly digest once it has emailed this match, so the
+			// email only ever lists connections it hasn't sent before.
+			'notified'        => $prev['notified']  ?? false,
 		];
 	}
 
