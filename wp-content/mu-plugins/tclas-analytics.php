@@ -32,6 +32,9 @@
  *     and it is also set again in wp_head for any later events.
  *   - map_interact: inline JS on the ancestral map template that fires once
  *     per page view, on the first click, tap, wheel or key press in the map.
+ *   - Consent mode: GA starts with storage "denied" (no cookies) for every
+ *     visitor, and switches to "granted" only when the theme's cookie banner
+ *     records consent to analytics (see add_consent_default()).
  *   - donate via the Stripe Payment Link (GiveWP is off in production). The
  *     link returns donors to /donate/?thanks=1&session_id={CHECKOUT_SESSION_ID}.
  *     A script on the donate page sends that ID to admin-ajax. The server reads
@@ -75,6 +78,7 @@ final class TCLAS_Analytics {
 		add_action( 'give_complete_donation', array( __CLASS__, 'on_give_donation' ), 10, 1 );
 
 		// --- Consumers --------------------------------------------------------
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'add_consent_default' ), 21 ); // Site Kit registers gtag.js at 20.
 		add_filter( 'googlesitekit_gtag_opt', array( __CLASS__, 'add_user_properties_to_config' ) );
 		add_action( 'wp_head', array( __CLASS__, 'print_user_property' ), 99 );
 		add_action( 'wp_footer', array( __CLASS__, 'print_footer_scripts' ), 99 );
@@ -257,6 +261,32 @@ final class TCLAS_Analytics {
 			return '';
 		}
 		return ( function_exists( 'pmpro_hasMembershipLevel' ) && pmpro_hasMembershipLevel() ) ? 'member' : 'account_only';
+	}
+
+	/**
+	 * Consent mode, tied to the theme's cookie banner.
+	 *
+	 * Printed just before Site Kit's gtag.js, so it runs before GA's config.
+	 * Every visitor starts with analytics and ad storage "denied", and GA sets
+	 * no cookies. It reads the banner's saved choice from localStorage
+	 * (`tclas_consent` = {analytics, marketing}) and grants what was accepted.
+	 * It then listens for the banner's `tclas:consent` event, so a choice made
+	 * on this page applies right away. While storage is denied, GA sends only
+	 * cookieless pings (Google's "advanced" consent mode).
+	 * If the theme renames that key or event, update both here.
+	 */
+	public static function add_consent_default() {
+		if ( ! wp_script_is( 'google_gtagjs', 'registered' ) ) {
+			return; // Site Kit isn't printing GA on this request.
+		}
+		$cfg = wp_json_encode( array( 'key' => 'tclas_consent', 'event' => 'tclas:consent' ), self::JSON_FLAGS );
+		$js  = "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}" .
+			"(function(c){function st(d){d=d||{};var a=d.analytics?'granted':'denied',m=d.marketing?'granted':'denied';" .
+			"return{analytics_storage:a,ad_storage:m,ad_user_data:m,ad_personalization:m};}" .
+			"var saved=null;try{saved=JSON.parse(localStorage.getItem(c.key)||'null');}catch(e){}" .
+			"gtag('consent','default',st(saved));" .
+			"window.addEventListener(c.event,function(e){gtag('consent','update',st(e&&e.detail));});})({$cfg});";
+		wp_add_inline_script( 'google_gtagjs', $js, 'before' );
 	}
 
 	/** 4a. Put member_status into Site Kit's gtag config so page_view carries it. */
