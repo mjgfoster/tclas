@@ -17,6 +17,7 @@ wp-content/sgs_encrypt_key.php
 local-xdebuginfo.php
 # Dev-only mail-redirect guard — lives only on the local copy, never deploy
 wp-content/mu-plugins/zzz-local-email-guard.php
+wp-content/mu-plugins/zzz-local-ga-debug.php
 
 # ── Generated / runtime content ───────────────────────────────────────────────
 wp-content/uploads/
