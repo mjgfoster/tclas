@@ -81,3 +81,24 @@
 .tclas-gift-claim-problem {
   border-left: 4px solid var(--c-crimson);
 }
+
+/* Card design picker (shown when more than one design exists). */
+.tclas-gift-designs {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  margin-bottom: 0;
+}
+.tclas-gift-designs label {
+  padding: 0.75rem;
+}
+.tclas-gift-design-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 8.5 / 11;
+  object-fit: cover;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--c-border);
+}
+.tclas-gift-designs input:focus-visible + label {
+  outline: 3px solid var(--c-crimson);
+  outline-offset: 2px;
+}

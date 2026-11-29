@@ -176,6 +176,34 @@ $max_date = gmdate( 'Y-m-d', strtotime( $today . ' +1 year' ) );
 					<p class="form-text" id="tclas-gift-count" aria-live="polite"></p>
 					<?php $err( 'message' ); ?>
 				</div>
+				<?php
+				// Card design: only offered when there's more than one (inc/gift-card.php).
+				$designs = tclas_gm_card_designs();
+				if ( count( $designs ) > 1 ) :
+					$chosen_design = (string) $val( 'design', tclas_gm_card_default_design() );
+					if ( ! isset( $designs[ $chosen_design ] ) ) {
+						$chosen_design = tclas_gm_card_default_design();
+					}
+					?>
+					<div class="mb-3" role="radiogroup" aria-labelledby="tclas-gift-design-label">
+						<p class="form-label" id="tclas-gift-design-label"><?php esc_html_e( 'Card design', 'tclas' ); ?></p>
+						<div class="tclas-tier-selector tclas-gift-designs">
+							<?php foreach ( $designs as $slug => $d ) : $did = 'gift-design-' . $slug; ?>
+								<div class="tclas-tier-option">
+									<input type="radio" name="design" id="<?php echo esc_attr( $did ); ?>" value="<?php echo esc_attr( $slug ); ?>" <?php checked( $chosen_design, $slug ); ?>>
+									<label for="<?php echo esc_attr( $did ); ?>">
+										<?php if ( $d['thumb'] ) : ?>
+											<img class="tclas-gift-design-thumb" src="<?php echo esc_url( $d['thumb'] ); ?>" alt="" loading="lazy">
+										<?php endif; ?>
+										<span class="tier-name"><?php echo esc_html( $d['label'] ); ?></span>
+									</label>
+								</div>
+							<?php endforeach; ?>
+						</div>
+					</div>
+				<?php elseif ( 1 === count( $designs ) ) : ?>
+					<input type="hidden" name="design" value="<?php echo esc_attr( (string) array_key_first( $designs ) ); ?>">
+				<?php endif; ?>
 			</fieldset>
 
 			<fieldset class="tclas-gift-step">

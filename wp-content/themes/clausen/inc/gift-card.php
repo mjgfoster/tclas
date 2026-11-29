@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * Override by placing assets/gift-card/layout.json next to template.pdf with
  * any of these keys.
  */
-function tclas_gm_card_layout(): array {
+function tclas_gm_card_layout( string $design = '' ): array {
 	$layout = [
 		'recipient' => [ 'x' => 25, 'y' => 96,  'w' => 165.9, 'h' => 16, 'font' => 'ancizarserif', 'style' => 'B', 'size' => 30, 'min' => 18, 'align' => 'C' ],
 		'message'   => [ 'x' => 38, 'y' => 120, 'w' => 139.9, 'h' => 44, 'font' => 'ancizarserif', 'style' => 'I', 'size' => 14, 'min' => 10, 'align' => 'C' ],
@@ -41,8 +41,16 @@ function tclas_gm_card_layout(): array {
 		'code'      => [ 'x' => 82, 'y' => 226, 'w' => 102,   'h' => 11, 'font' => 'sourcesans3',  'style' => 'B', 'size' => 22, 'min' => 16, 'align' => 'L' ],
 		'claim_by'  => [ 'x' => 82, 'y' => 240, 'w' => 102,   'h' => 7,  'font' => 'sourcesans3',  'style' => '',  'size' => 12, 'min' => 9,  'align' => 'L' ],
 	];
-	$file = get_template_directory() . '/assets/gift-card/layout.json';
-	if ( is_readable( $file ) ) {
+	// Shared overrides first, then the design's own (assets/gift-card/<design>/layout.json).
+	$base  = get_template_directory() . '/assets/gift-card';
+	$files = [ $base . '/layout.json' ];
+	if ( '' !== $design && isset( tclas_gm_card_designs()[ $design ] ) ) {
+		$files[] = $base . '/' . $design . '/layout.json';
+	}
+	foreach ( $files as $file ) {
+		if ( ! is_readable( $file ) ) {
+			continue;
+		}
 		$custom = json_decode( (string) file_get_contents( $file ), true );
 		if ( is_array( $custom ) ) {
 			foreach ( $custom as $key => $field ) {
@@ -55,7 +63,84 @@ function tclas_gm_card_layout(): array {
 	return $layout;
 }
 
-function tclas_gm_card_template(): string {
+/**
+ * Card designs the giver can choose from: one folder per design under
+ * assets/gift-card/, each holding template.pdf (and optionally thumb.jpg or
+ * thumb.png for the form, and layout.json). Only folders whose template.pdf
+ * exists are offered, so designs can be added later without code changes.
+ *
+ * @return array<string, array{label: string, template: string, thumb: string}> Keyed by folder slug, in display order.
+ */
+function tclas_gm_card_designs(): array {
+	static $designs = null;
+	if ( null !== $designs ) {
+		return $designs;
+	}
+	$base   = get_template_directory() . '/assets/gift-card';
+	$uri    = get_template_directory_uri() . '/assets/gift-card';
+	$labels = apply_filters( 'tclas_gm_card_design_labels', [
+		'holiday'      => __( 'Holiday', 'tclas' ),
+		'birthday'     => __( 'Birthday', 'tclas' ),
+		'any-occasion' => __( 'Any occasion', 'tclas' ),
+	] );
+	$found = [];
+	foreach ( (array) glob( $base . '/*/template.pdf' ) as $tpl ) {
+		$slug = sanitize_key( basename( dirname( $tpl ) ) );
+		if ( '' === $slug || ! is_readable( $tpl ) ) {
+			continue;
+		}
+		$thumb = '';
+		foreach ( [ 'thumb.jpg', 'thumb.png', 'thumb.webp' ] as $t ) {
+			if ( is_readable( dirname( $tpl ) . '/' . $t ) ) {
+				$thumb = $uri . '/' . $slug . '/' . $t;
+				break;
+			}
+		}
+		$found[ $slug ] = [
+			'label'    => $labels[ $slug ] ?? ucwords( str_replace( '-', ' ', $slug ) ),
+			'template' => $tpl,
+			'thumb'    => $thumb,
+		];
+	}
+	// Known designs in their set order, then any others alphabetically.
+	$designs = [];
+	foreach ( array_keys( $labels ) as $slug ) {
+		if ( isset( $found[ $slug ] ) ) {
+			$designs[ $slug ] = $found[ $slug ];
+			unset( $found[ $slug ] );
+		}
+	}
+	ksort( $found );
+	$designs += $found;
+	return $designs;
+}
+
+/** Pre-selected design: Holiday in November and December, otherwise the first one. */
+function tclas_gm_card_default_design(): string {
+	$designs = tclas_gm_card_designs();
+	if ( ! $designs ) {
+		return '';
+	}
+	$month = (int) current_time( 'n' );
+	if ( $month >= 11 && isset( $designs['holiday'] ) ) {
+		return 'holiday';
+	}
+	return (string) array_key_first( $designs );
+}
+
+/**
+ * The design PDF for a gift. Falls back to the default design, then to the
+ * single legacy assets/gift-card/template.pdf, then '' (plain placeholder).
+ */
+function tclas_gm_card_template( string $design = '' ): string {
+	$designs = tclas_gm_card_designs();
+	if ( isset( $designs[ $design ] ) ) {
+		return $designs[ $design ]['template'];
+	}
+	$default = tclas_gm_card_default_design();
+	if ( '' !== $default ) {
+		return $designs[ $default ]['template'];
+	}
 	$file = get_template_directory() . '/assets/gift-card/template.pdf';
 	return is_readable( $file ) ? $file : '';
 }
@@ -180,7 +265,9 @@ function tclas_gm_card_placeholder( $pdf ): void {
 function tclas_gm_card_pdf( object $gift ): string {
 	tclas_gm_card_load_libs();
 
-	$template = tclas_gm_card_template();
+	$designs  = tclas_gm_card_designs();
+	$design   = isset( $gift->design ) && isset( $designs[ $gift->design ] ) ? (string) $gift->design : tclas_gm_card_default_design();
+	$template = tclas_gm_card_template( $design );
 	$pdf      = $template ? new TCLAS_GM_Card_FPDI( 'P', 'mm', 'LETTER', true, 'UTF-8' ) : new TCLAS_GM_Card_PDF( 'P', 'mm', 'LETTER', true, 'UTF-8' );
 	$pdf->SetCreator( 'Twin Cities Luxembourg American Society' );
 	$pdf->SetAuthor( 'Twin Cities Luxembourg American Society' );
@@ -201,7 +288,7 @@ function tclas_gm_card_pdf( object $gift ): string {
 		tclas_gm_card_placeholder( $pdf );
 	}
 
-	$layout = tclas_gm_card_layout();
+	$layout = tclas_gm_card_layout( $design );
 	$pdf->SetTextColorArray( [ 0, 0, 0, 100 ] );
 
 	$level = tclas_gm_level_name( (int) $gift->level_id );

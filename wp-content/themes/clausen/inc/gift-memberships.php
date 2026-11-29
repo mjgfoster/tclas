@@ -27,7 +27,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-const TCLAS_GM_DB_VERSION     = '1.0';
+const TCLAS_GM_DB_VERSION     = '1.1'; // 1.1: design column.
 const TCLAS_GM_REMINDERS      = 4;  // weekly reminders before the giver is told
 const TCLAS_GM_REMINDER_DAYS  = 7;
 const TCLAS_GM_CODE_DAYS      = 365; // claim window, from purchase
@@ -106,6 +106,7 @@ function tclas_gm_create_table(): void {
 		recipient_name varchar(191) NOT NULL,
 		recipient_email varchar(191) NOT NULL DEFAULT '',
 		message text NULL,
+		design varchar(40) NOT NULL DEFAULT '',
 		delivery varchar(10) NOT NULL DEFAULT 'now',
 		deliver_on date NULL,
 		stripe_session_id varchar(255) NOT NULL DEFAULT '',
@@ -517,6 +518,7 @@ function tclas_gm_route(): void {
 					'message'         => (string) $gift->message,
 					'delivery'        => $gift->delivery,
 					'deliver_on'      => (string) $gift->deliver_on,
+					'design'          => (string) $gift->design,
 				],
 				'errors'    => [],
 				'cancelled' => true,
@@ -548,7 +550,12 @@ function tclas_gm_handle_submit(): void {
 		'message'         => isset( $_POST['message'] ) ? trim( sanitize_textarea_field( wp_unslash( $_POST['message'] ) ) ) : '',
 		'delivery'        => $in( 'delivery' ),
 		'deliver_on'      => $in( 'deliver_on' ),
+		'design'          => sanitize_key( $in( 'design' ) ),
 	];
+	// Unknown or missing design: fall back to the default card (no error; it's cosmetic).
+	if ( ! isset( tclas_gm_card_designs()[ $values['design'] ] ) ) {
+		$values['design'] = tclas_gm_card_default_design();
+	}
 	$GLOBALS['tclas_gm_form'] = [ 'values' => $values, 'errors' => [] ];
 
 	if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['tclas_gm_nonce'] ) ), 'tclas_gm_start' ) ) {
@@ -620,6 +627,7 @@ function tclas_gm_handle_submit(): void {
 		'recipient_name'  => $values['recipient_name'],
 		'recipient_email' => $values['recipient_email'],
 		'message'         => $values['message'],
+		'design'          => $values['design'],
 		'delivery'        => $values['delivery'],
 		'deliver_on'      => $values['deliver_on'] ?: null,
 		'created_at'      => current_time( 'mysql', true ),
@@ -970,7 +978,9 @@ function tclas_gm_admin_page(): void {
 		echo '<td>' . esc_html( tclas_gm_level_name( (int) $g->level_id ) ) . ' &middot; $' . esc_html( number_format_i18n( (float) $g->amount, 0 ) ) . '</td>';
 		echo '<td>' . esc_html( $g->giver_name ) . '<br><span class="description">' . esc_html( $g->giver_email ) . '</span></td>';
 		echo '<td>' . esc_html( $g->recipient_name ) . ( $g->recipient_email ? '<br><span class="description">' . esc_html( $g->recipient_email ) . '</span>' : '' ) . '</td>';
-		echo '<td>' . esc_html( $delivery ) . '</td>';
+		$card_label = $g->design ? ( tclas_gm_card_designs()[ $g->design ]['label'] ?? ucwords( str_replace( '-', ' ', $g->design ) ) ) : '';
+		/* translators: %s: card design name, e.g. Birthday */
+		echo '<td>' . esc_html( $delivery ) . ( $card_label ? '<br><span class="description">' . esc_html( sprintf( __( '%s card', 'tclas' ), $card_label ) ) . '</span>' : '' ) . '</td>';
 		echo '<td>' . $status . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 		echo '<td><code>' . esc_html( $g->code ) . '</code></td>';
 		echo '<td>' . implode( ' &middot; ', $actions ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
