@@ -16,7 +16,11 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 function tclas_gm_first_name( string $name ): string {
-	$name  = trim( $name );
+	$name = trim( $name );
+	// "the Schmit family", "Paul and Marie", "Mom & Dad": the first word isn't a first name.
+	if ( preg_match( '/^(the|a|an)\s|\s(and|&|\+)\s|\bfamil(y|ies)\b/i', $name ) ) {
+		return $name;
+	}
 	$first = preg_split( '/\s+/', $name )[0] ?? '';
 	return '' !== $first ? $first : $name;
 }
@@ -38,12 +42,14 @@ function tclas_gm_send( string $to, string $subject, array $paras, ?array $cta =
 	$alt = static function ( $phpmailer ) use ( $text ) {
 		$phpmailer->AltBody = $text;
 	};
-	add_action( 'phpmailer_init', $alt );
+	// After everything else: PMPro's pmpro_send_html (added during wp_mail, so it can
+	// land after ours) overwrites AltBody with the HTML.
+	add_action( 'phpmailer_init', $alt, PHP_INT_MAX );
 
 	$attachment = $card_for ? tclas_gm_card_tempfile( $card_for ) : '';
 	$sent       = wp_mail( $to, $subject, $html, [ 'Content-Type: text/html; charset=UTF-8' ], $attachment ? [ $attachment ] : [] );
 
-	remove_action( 'phpmailer_init', $alt );
+	remove_action( 'phpmailer_init', $alt, PHP_INT_MAX );
 	tclas_gm_card_cleanup( $attachment );
 	if ( ! $sent ) {
 		error_log( 'TCLAS gift: email failed: ' . $subject );
@@ -143,10 +149,10 @@ function tclas_gm_email_giver_confirmation( object $gift ): void {
 		$later    = 'If it hasn’t been claimed after a week, we’ll send you a reminder each week for four weeks, in case it hasn’t been passed on yet.';
 	} elseif ( 'date' === $gift->delivery ) {
 		$delivery = sprintf( 'We’ll email it to %1$s at %2$s on **%3$s**, with a gift card they can print.', $to, $gift->recipient_email, tclas_gm_date( (string) $gift->deliver_on ) );
-		$later    = sprintf( 'If %s hasn’t claimed it a week after it arrives, we’ll send them a reminder each week for four weeks, and let you know if it still hasn’t been claimed after that.', tclas_gm_first_name( $to ) );
+		$later    = sprintf( 'If it hasn’t been claimed a week after it arrives, we’ll send %s a reminder each week for four weeks, and let you know if it still hasn’t been claimed after that.', $to );
 	} else {
 		$delivery = sprintf( 'We’ve emailed it to %1$s at %2$s, with a gift card they can print.', $to, $gift->recipient_email );
-		$later    = sprintf( 'If %s hasn’t claimed it after a week, we’ll send them a reminder each week for four weeks, and let you know if it still hasn’t been claimed after that.', tclas_gm_first_name( $to ) );
+		$later    = sprintf( 'If it hasn’t been claimed after a week, we’ll send %s a reminder each week for four weeks, and let you know if it still hasn’t been claimed after that.', $to );
 	}
 
 	tclas_gm_send(
