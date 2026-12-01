@@ -193,12 +193,58 @@ add_action( 'tclas_household_member_linked', function ( $owner_id, $child_id ): 
 }, 10, 2 );
 
 /**
+ * Carry a contact over to a new email address.
+ *
+ * Renames the existing contact, so list membership, unsubscribe state and history
+ * come along. If the new address is already a contact, it cannot be renamed over;
+ * instead the old one's membership details are cleared, so it counts as neither a
+ * current nor a lapsed member, and the caller syncs the new one.
+ *
+ * @return string One of: no-contact, renamed, cleared, failed.
+ */
+function tclas_brevo_move_contact( string $old_email, string $new_email ): string {
+	$api_key = get_option( 'sib_api_key', '' );
+	if ( ! $api_key || ! is_email( $old_email ) || ! is_email( $new_email ) || null === tclas_brevo_get_contact( $old_email, $api_key ) ) {
+		return 'no-contact';
+	}
+
+	$taken      = null !== tclas_brevo_get_contact( $new_email, $api_key );
+	$attributes = $taken
+		? [ 'MEMBER' => false, 'MEMBER_LEVEL' => '', 'MEMBER_SINCE' => '', 'HOUSEHOLD_MEMBER' => false ]
+		: [ 'EMAIL' => $new_email ];
+
+	$response = wp_remote_request( 'https://api.brevo.com/v3/contacts/' . rawurlencode( $old_email ), [
+		'method'  => 'PUT',
+		'headers' => [
+			'accept'       => 'application/json',
+			'content-type' => 'application/json',
+			'api-key'      => $api_key,
+		],
+		'body'    => wp_json_encode( [ 'attributes' => $attributes ] ),
+		'timeout' => 15,
+	] );
+
+	if ( is_wp_error( $response ) || (int) wp_remote_retrieve_response_code( $response ) >= 400 ) {
+		error_log( 'TCLAS Brevo email change failed: ' . ( is_wp_error( $response )
+			? $response->get_error_message()
+			: 'HTTP ' . wp_remote_retrieve_response_code( $response ) . ' ' . wp_remote_retrieve_body( $response ) ) );
+		return 'failed';
+	}
+
+	return $taken ? 'cleared' : 'renamed';
+}
+
+/**
  * Email changes would otherwise strand the old address holding stale attributes.
  */
 add_action( 'profile_update', function ( $user_id, $old_user_data ): void {
 	$user = get_userdata( $user_id );
 	if ( ! $user || ! $old_user_data || $user->user_email === $old_user_data->user_email ) {
 		return;
+	}
+	// Changing only the capitalization is the same contact to Brevo.
+	if ( 0 !== strcasecmp( $user->user_email, $old_user_data->user_email ) ) {
+		tclas_brevo_move_contact( $old_user_data->user_email, $user->user_email );
 	}
 	tclas_brevo_sync_member( (int) $user_id, false );
 }, 20, 2 );
