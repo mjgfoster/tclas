@@ -166,8 +166,8 @@ $max_date = gmdate( 'Y-m-d', strtotime( $today . ' +1 year' ) );
 				<legend><?php esc_html_e( '2. Who is it for?', 'tclas' ); ?></legend>
 				<div class="mb-3">
 					<label class="form-label" for="recipient_name"><?php esc_html_e( 'Their name', 'tclas' ); ?></label>
-					<input class="form-control<?php echo $invalid( 'recipient_name' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>" type="text" id="recipient_name" name="recipient_name" required maxlength="100" autocomplete="off" value="<?php echo esc_attr( $val( 'recipient_name' ) ); ?>">
-					<p class="form-text"><?php esc_html_e( 'As you’d like it on the card.', 'tclas' ); ?></p>
+					<input class="form-control<?php echo $invalid( 'recipient_name' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>" type="text" id="recipient_name" name="recipient_name" required maxlength="<?php echo esc_attr( TCLAS_GM_NAME_MAX ); ?>" autocomplete="off" value="<?php echo esc_attr( $val( 'recipient_name' ) ); ?>">
+					<p class="form-text"><?php esc_html_e( 'As it should appear on the card. For several people, try a family name, like “the Schmit family”.', 'tclas' ); ?></p>
 					<?php $err( 'recipient_name' ); ?>
 				</div>
 				<div class="mb-3">
@@ -240,8 +240,8 @@ $max_date = gmdate( 'Y-m-d', strtotime( $today . ' +1 year' ) );
 				<legend><?php esc_html_e( '4. Your details', 'tclas' ); ?></legend>
 				<div class="mb-3">
 					<label class="form-label" for="giver_name"><?php esc_html_e( 'Your name', 'tclas' ); ?></label>
-					<input class="form-control<?php echo $invalid( 'giver_name' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>" type="text" id="giver_name" name="giver_name" required maxlength="100" autocomplete="name" value="<?php echo esc_attr( $val( 'giver_name' ) ); ?>">
-					<p class="form-text"><?php esc_html_e( 'The card says “From” and then this.', 'tclas' ); ?></p>
+					<input class="form-control<?php echo $invalid( 'giver_name' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>" type="text" id="giver_name" name="giver_name" required maxlength="<?php echo esc_attr( TCLAS_GM_NAME_MAX ); ?>" autocomplete="name" value="<?php echo esc_attr( $val( 'giver_name' ) ); ?>">
+					<p class="form-text"><?php esc_html_e( 'As it should appear on the card. For several people, try a family name, like “the Schmit family”.', 'tclas' ); ?></p>
 					<?php $err( 'giver_name' ); ?>
 				</div>
 				<div class="mb-3">

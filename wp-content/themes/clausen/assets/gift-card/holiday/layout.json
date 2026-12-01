@@ -1,0 +1,10 @@
+{
+  "recipient": {"x": 24.91, "baseline": 44.41, "w": 166.09, "h": 9.17, "font": "ancizarserif", "style": "", "size": 20, "min": 8, "align": "C", "leading": 1.2, "max_lines": 1},
+  "message": {"x": 24.89, "baseline": 73.69, "w": 166.12, "h": 41.8, "font": "ancizarserif", "style": "", "size": 14, "min": 10, "align": "L", "leading": 1.2},
+  "giver": {"bare": true, "after": "message", "gap": 10.23, "min_gap": 6.35, "bottom": 120.3, "baseline": 83.92, "x": 24.89, "w": 166.12, "h": 6.35, "font": "ancizarserif", "style": "", "size": 14, "min": 8, "align": "R", "leading": 1.2, "max_lines": 1},
+  "level": {"bare": true, "baseline": 150.15, "x": 57.64, "w": 98.78, "h": 5.29, "font": "sourcesans3", "style": "", "size": 12, "min": 9, "align": "L", "leading": 1.2, "color": [14, 118, 188]},
+  "claim_how": {"off": true},
+  "code": {"baseline": 140.52, "x": 24.62, "w": 127.0, "h": 10.58, "font": "sourcesans3", "style": "B", "size": 24, "min": 18, "align": "L", "leading": 1.2, "color": [14, 118, 188], "spacing": 0},
+  "claim_by": {"bare": true, "baseline": 155.37, "x": 72.78, "w": 81.14, "h": 5.29, "font": "sourcesans3", "style": "", "size": 12, "min": 9, "align": "L", "leading": 1.2, "color": [14, 118, 188]},
+  "qr": {"x": 159.24, "y": 136.53, "size": 31.75}
+}

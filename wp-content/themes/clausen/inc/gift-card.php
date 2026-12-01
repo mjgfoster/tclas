@@ -11,8 +11,9 @@
  * Template file: export as PDF/X-1a (or PDF 1.4). The free FPDI parser can't
  * read the compressed object streams in PDF 1.5+ (InDesign/Figma defaults).
  *
- * Everything set by the site is 100% K (pure black) and the QR code is too,
- * so the card prints cleanly in grayscale or CMYK.
+ * Export it in sRGB throughout (Output > Convert to Destination, sRGB): a mix
+ * of CMYK and RGB shifts the colours when the page is placed. Everything the
+ * site sets is RGB too; the QR code is black.
  *
  * Libraries: TCPDF 6.7.5 (LGPL) + FPDI 2.6.1 (MIT) in lib/. Fonts are
  * Ancizar Serif and Source Sans 3 (OFL), converted for TCPDF in lib/tcpdf/fonts.
@@ -28,7 +29,17 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * to fit, down to min). align: L, C or R. qr: x, y, size.
  *
  * Override by placing assets/gift-card/layout.json next to template.pdf with
- * any of these keys.
+ * any of these keys. Optional per field:
+ *   color     [r, g, b], default black.
+ *   leading   line spacing as a multiple of the size, default 1.3.
+ *   baseline  mm from the top of the page to the first line's baseline
+ *             (used instead of y, to line up with type in the artwork).
+ *   bare      true: set the value alone; the artwork carries its label.
+ *   off       true: don't set this field.
+ *   max_lines shrink the text until it takes no more lines than this.
+ *   spacing   (code only) letter spacing in mm, default 0.4.
+ *   after     (giver only) 'message': flow below the message by `gap` mm
+ *             (tightened to `min_gap` if needed), ending above `bottom` mm.
  */
 function tclas_gm_card_layout( string $design = '' ): array {
 	$layout = [
@@ -191,27 +202,72 @@ function tclas_gm_card_add_fonts( $pdf ): void {
 	}
 }
 
-/**
- * Set text in a box, shrinking the size until it fits the box height.
- */
-function tclas_gm_card_text( $pdf, array $f, string $text ): void {
-	if ( '' === $text ) {
-		return;
+/** Remove characters the font can't print (emoji, mostly), which would show as boxes. */
+function tclas_gm_card_printable( $pdf, array $f, string $text ): string {
+	$pdf->SetFont( $f['font'], $f['style'], (float) $f['size'] );
+	$out = '';
+	foreach ( mb_str_split( str_replace( [ "\r\n", "\r" ], "\n", $text ) ) as $char ) {
+		if ( "\n" === $char || $pdf->isCharDefined( $char, $f['font'], $f['style'] ) ) {
+			$out .= $char;
+		}
 	}
+	return trim( (string) preg_replace( '/[ \t]{2,}/', ' ', $out ) );
+}
+
+/** Line height in mm for a field at a size in points. */
+function tclas_gm_card_line_height( array $f, float $size ): float {
+	return $size * 0.352778 * (float) ( $f['leading'] ?? 1.3 );
+}
+
+/** The largest size, down to the field's minimum, at which the text fits its box. */
+function tclas_gm_card_fit( $pdf, array $f, string $text ): array {
 	$size = (float) $f['size'];
 	$min  = (float) ( $f['min'] ?? $size );
-	do {
+	while ( true ) {
 		$pdf->SetFont( $f['font'], $f['style'], $size );
-		$line_h = $size * 0.3528 * 1.3; // pt → mm, 130% leading
 		$lines  = $pdf->getNumLines( $text, $f['w'] );
-		$fits   = $lines * $line_h <= $f['h'] + 0.01;
-		if ( ! $fits ) {
-			$size -= 0.5;
+		$height = $lines * tclas_gm_card_line_height( $f, $size );
+		$fits   = $height <= $f['h'] + 0.01 && $lines <= (int) ( $f['max_lines'] ?? PHP_INT_MAX );
+		if ( $fits || $size - 0.5 < $min ) {
+			return [ 'size' => $size, 'lines' => $lines, 'height' => $height, 'fits' => $fits ];
 		}
-	} while ( ! $fits && $size >= $min );
-	$pdf->setCellHeightRatio( 1.3 );
-	$pdf->SetXY( $f['x'], $f['y'] );
-	$pdf->MultiCell( $f['w'], $f['h'], $text, 0, $f['align'], false, 1, $f['x'], $f['y'], true, 0, false, true, $f['h'], 'T', true );
+		$size -= 0.5;
+	}
+}
+
+/**
+ * Set text in a box, shrinking the size until it fits the box height.
+ *
+ * @return float Baseline of the last line, in mm from the top of the page.
+ */
+function tclas_gm_card_text( $pdf, array $f, string $text ): float {
+	$text = tclas_gm_card_printable( $pdf, $f, $text );
+	if ( '' === $text || ! empty( $f['off'] ) ) {
+		return 0.0;
+	}
+	$fit = tclas_gm_card_fit( $pdf, $f, $text );
+	// Drop blank lines before giving up type size.
+	if ( $fit['size'] < (float) $f['size'] && preg_match( '/\R\s*\R/', $text ) ) {
+		$text = (string) preg_replace( '/\s*\R\s*/', "\n", $text );
+		$fit  = tclas_gm_card_fit( $pdf, $f, $text );
+	}
+	// Too many line breaks to fit even at the smallest size: run the lines together.
+	if ( ! $fit['fits'] && preg_match( '/\R/', $text ) ) {
+		$text = (string) preg_replace( '/\s*\R\s*/', ' ', $text );
+		$fit  = tclas_gm_card_fit( $pdf, $f, $text );
+	}
+	$size   = $fit['size'];
+	$line_h = tclas_gm_card_line_height( $f, $size );
+	$pdf->SetFont( $f['font'], $f['style'], $size );
+	$ascent = $pdf->getFontAscent( $f['font'], $f['style'], $size );
+	$to_base = ( $line_h - $ascent - $pdf->getFontDescent( $f['font'], $f['style'], $size ) ) / 2 + $ascent;
+	$y       = isset( $f['baseline'] ) ? $f['baseline'] - $to_base : $f['y'];
+
+	$pdf->SetTextColorArray( $f['color'] ?? [ 0, 0, 0 ] );
+	$pdf->setCellHeightRatio( (float) ( $f['leading'] ?? 1.3 ) );
+	$pdf->SetXY( $f['x'], $y );
+	$pdf->MultiCell( $f['w'], $f['h'], $text, 0, $f['align'], false, 1, $f['x'], $y, true, 0, false, true, $f['h'], 'T', true );
+	return $y + $to_base + ( $fit['lines'] - 1 ) * $line_h;
 }
 
 /**
@@ -275,6 +331,7 @@ function tclas_gm_card_pdf( object $gift ): string {
 	$pdf->setPrintHeader( false );
 	$pdf->setPrintFooter( false );
 	$pdf->SetMargins( 0, 0, 0 );
+	$pdf->setCellPaddings( 0, 0, 0, 0 );
 	$pdf->SetAutoPageBreak( false );
 	$pdf->setFontSubsetting( true );
 	tclas_gm_card_add_fonts( $pdf );
@@ -289,30 +346,37 @@ function tclas_gm_card_pdf( object $gift ): string {
 	}
 
 	$layout = tclas_gm_card_layout( $design );
-	$pdf->SetTextColorArray( [ 0, 0, 0, 100 ] );
 
 	$level = tclas_gm_level_name( (int) $gift->level_id );
 	/* translators: %s: level name */
-	$level_line = sprintf( __( 'One year of %s membership', 'tclas' ), $level );
+	$bare       = ! empty( $layout['level']['bare'] );
+	$level_line = $bare ? $level : sprintf( __( 'One year of %s membership', 'tclas' ), $level );
 	if ( TCLAS_LEVEL_HOUSEHOLD === (int) $gift->level_id ) {
-		$level_line .= "\n" . __( 'for up to four adults in the household', 'tclas' );
+		$level_line .= ( $bare ? ', ' : "\n" ) . __( 'for up to four adults in the household', 'tclas' );
 	}
 	$host = wp_parse_url( home_url(), PHP_URL_HOST );
 
 	tclas_gm_card_text( $pdf, $layout['recipient'], (string) $gift->recipient_name );
-	tclas_gm_card_text( $pdf, $layout['message'], (string) $gift->message );
+	$message_end = tclas_gm_card_text( $pdf, $layout['message'], (string) $gift->message );
+	$giver_f     = $layout['giver'];
+	if ( 'message' === ( $giver_f['after'] ?? '' ) && $message_end > 0 ) {
+		// Sit below the message, tightening the gap rather than crossing `bottom`.
+		$drop  = 0.352778 * $giver_f['size'] * 0.35; // descenders
+		$base  = min( $message_end + $giver_f['gap'], $giver_f['bottom'] - $drop );
+		$giver_f['baseline'] = max( $base, $message_end + $giver_f['min_gap'] );
+	}
 	/* translators: %s: giver name */
-	tclas_gm_card_text( $pdf, $layout['giver'], sprintf( __( 'From %s', 'tclas' ), $gift->giver_name ) );
+	tclas_gm_card_text( $pdf, $giver_f, ! empty( $giver_f['bare'] ) ? (string) $gift->giver_name : sprintf( __( 'From %s', 'tclas' ), $gift->giver_name ) );
 	tclas_gm_card_text( $pdf, $layout['level'], $level_line );
 	/* translators: %s: site address, e.g. twincities.lu/gift */
 	tclas_gm_card_text( $pdf, $layout['claim_how'], sprintf( __( 'To claim it, scan the code or go to %s and enter:', 'tclas' ), $host . '/gift' ) );
-	$pdf->setFontSpacing( 0.4 );
+	$pdf->setFontSpacing( (float) ( $layout['code']['spacing'] ?? 0.4 ) );
 	tclas_gm_card_text( $pdf, $layout['code'], (string) $gift->code );
 	$pdf->setFontSpacing( 0 );
 	$by = tclas_gm_claim_by( $gift );
 	if ( $by ) {
 		/* translators: %s: date */
-		tclas_gm_card_text( $pdf, $layout['claim_by'], sprintf( __( 'Claim by %s', 'tclas' ), $by ) );
+		tclas_gm_card_text( $pdf, $layout['claim_by'], ! empty( $layout['claim_by']['bare'] ) ? $by : sprintf( __( 'Claim by %s', 'tclas' ), $by ) );
 	}
 
 	$qr = $layout['qr'];
@@ -323,7 +387,7 @@ function tclas_gm_card_pdf( object $gift ): string {
 		$qr['y'],
 		$qr['size'],
 		$qr['size'],
-		[ 'border' => false, 'padding' => 0, 'fgcolor' => [ 0, 0, 0, 100 ], 'bgcolor' => false ],
+		[ 'border' => false, 'padding' => 0, 'fgcolor' => [ 0, 0, 0 ], 'bgcolor' => false ],
 		'N'
 	);
 

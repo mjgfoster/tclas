@@ -32,6 +32,7 @@ const TCLAS_GM_REMINDERS      = 4;  // weekly reminders before the giver is told
 const TCLAS_GM_REMINDER_DAYS  = 7;
 const TCLAS_GM_CODE_DAYS      = 365; // claim window, from purchase
 const TCLAS_GM_MESSAGE_MAX    = 500;
+const TCLAS_GM_NAME_MAX       = 60; // names on the card, one line
 const TCLAS_GM_PENDING_HOURS  = 48;  // unpaid rows older than this are abandoned
 
 /**
@@ -579,6 +580,9 @@ function tclas_gm_handle_submit(): void {
 	}
 	if ( '' === $values['recipient_name'] ) {
 		$errors['recipient_name'] = __( 'Enter the name of the person you’re giving it to.', 'tclas' );
+	} elseif ( mb_strlen( $values['recipient_name'] ) > TCLAS_GM_NAME_MAX ) {
+		/* translators: %d: max characters */
+		$errors['recipient_name'] = sprintf( __( 'Keep the name to %d characters so it fits on the card.', 'tclas' ), TCLAS_GM_NAME_MAX );
 	}
 	if ( ! in_array( $values['delivery'], [ 'now', 'date', 'self' ], true ) ) {
 		$errors['delivery'] = __( 'Choose how to deliver the gift.', 'tclas' );
@@ -605,6 +609,9 @@ function tclas_gm_handle_submit(): void {
 	}
 	if ( '' === $values['giver_name'] ) {
 		$errors['giver_name'] = __( 'Enter your name, so they know who it’s from.', 'tclas' );
+	} elseif ( mb_strlen( $values['giver_name'] ) > TCLAS_GM_NAME_MAX ) {
+		/* translators: %d: max characters */
+		$errors['giver_name'] = sprintf( __( 'Keep the name to %d characters so it fits on the card.', 'tclas' ), TCLAS_GM_NAME_MAX );
 	}
 	if ( ! is_email( $values['giver_email'] ) ) {
 		$errors['giver_email'] = __( 'Enter your email address for the receipt.', 'tclas' );
