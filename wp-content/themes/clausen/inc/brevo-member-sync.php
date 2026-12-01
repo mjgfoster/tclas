@@ -195,8 +195,9 @@ add_action( 'tclas_household_member_linked', function ( $owner_id, $child_id ): 
 /**
  * Carry a contact over to a new email address.
  *
- * Renames the existing contact, so list membership, unsubscribe state and history
- * come along. If the new address is already a contact, it cannot be renamed over;
+ * Renames the existing contact, so list membership and history come along. Brevo
+ * drops the unsubscribe state on a rename (verified 2026-11-30), so it is sent
+ * along explicitly: someone who unsubscribed stays unsubscribed. If the new address is already a contact, it cannot be renamed over;
  * instead the old one's membership details are cleared, so it counts as neither a
  * current nor a lapsed member, and the caller syncs the new one.
  *
@@ -204,7 +205,11 @@ add_action( 'tclas_household_member_linked', function ( $owner_id, $child_id ): 
  */
 function tclas_brevo_move_contact( string $old_email, string $new_email ): string {
 	$api_key = get_option( 'sib_api_key', '' );
-	if ( ! $api_key || ! is_email( $old_email ) || ! is_email( $new_email ) || null === tclas_brevo_get_contact( $old_email, $api_key ) ) {
+	if ( ! $api_key || ! is_email( $old_email ) || ! is_email( $new_email ) ) {
+		return 'no-contact';
+	}
+	$existing = tclas_brevo_get_contact( $old_email, $api_key );
+	if ( null === $existing ) {
 		return 'no-contact';
 	}
 
@@ -213,6 +218,11 @@ function tclas_brevo_move_contact( string $old_email, string $new_email ): strin
 		? [ 'MEMBER' => false, 'MEMBER_LEVEL' => '', 'MEMBER_SINCE' => '', 'HOUSEHOLD_MEMBER' => false ]
 		: [ 'EMAIL' => $new_email ];
 
+	$body = [ 'attributes' => $attributes ];
+	if ( ! $taken && ! empty( $existing['emailBlacklisted'] ) ) {
+		$body['emailBlacklisted'] = true;
+	}
+
 	$response = wp_remote_request( 'https://api.brevo.com/v3/contacts/' . rawurlencode( $old_email ), [
 		'method'  => 'PUT',
 		'headers' => [
@@ -220,7 +230,7 @@ function tclas_brevo_move_contact( string $old_email, string $new_email ): strin
 			'content-type' => 'application/json',
 			'api-key'      => $api_key,
 		],
-		'body'    => wp_json_encode( [ 'attributes' => $attributes ] ),
+		'body'    => wp_json_encode( $body ),
 		'timeout' => 15,
 	] );
 
