@@ -10,8 +10,9 @@
  * - The list is stored on the event (_tclas_waitlist) and shown in a meta box
  *   on the event edit screen.
  *
- * "Seat opened" means: we last saw the event full (_tclas_waitlist_full = 1)
- * and now see free seats. Checked right after My Tickets updates and attendee
+ * "Seat opened" means: the event has been full, and there are now more free
+ * seats than when we last looked (_tclas_waitlist_seen). So a second seat opening
+ * while the first is still unclaimed gets its own email. Checked right after My Tickets updates and attendee
  * deletions, on every event page view, and by a 10-minute cron as a backstop.
  *
  * @package TCLAS
@@ -21,6 +22,7 @@ defined( 'ABSPATH' ) || exit;
 
 const TCLAS_WAITLIST_META = '_tclas_waitlist';
 const TCLAS_WAITLIST_FULL = '_tclas_waitlist_full';
+const TCLAS_WAITLIST_SEEN = '_tclas_waitlist_seen'; // Free seats at last check.
 const TCLAS_WAITLIST_CRON = 'tclas_waitlist_check_all';
 
 /* ── Data helpers ─────────────────────────────────────────────────────── */
@@ -116,10 +118,26 @@ function tclas_waitlist_check( int $event_id ): void {
 		}
 		return;
 	}
-	if ( ! get_post_meta( $event_id, TCLAS_WAITLIST_FULL, true ) ) {
-		return; // Never full, or already announced this opening.
+
+	// Free seats at the last check: 0 if it was full, or what we recorded since.
+	$seen = get_post_meta( $event_id, TCLAS_WAITLIST_SEEN, true );
+	if ( get_post_meta( $event_id, TCLAS_WAITLIST_FULL, true ) ) {
+		$before = 0;
+	} elseif ( '' !== $seen ) {
+		$before = (int) $seen;
+	} else {
+		return; // Never been full.
 	}
+
+	// Record before emailing so a slow send cannot announce the same seats twice.
+	$now_free = -1 === $state['available'] ? PHP_INT_MAX : $state['available'];
 	delete_post_meta( $event_id, TCLAS_WAITLIST_FULL );
+	if ( (string) $now_free !== (string) $seen ) {
+		update_post_meta( $event_id, TCLAS_WAITLIST_SEEN, $now_free );
+	}
+	if ( $now_free <= $before ) {
+		return; // Nothing new: already announced, or a seat was taken.
+	}
 
 	$list = tclas_waitlist_prune( $event_id );
 	if ( $list ) {
