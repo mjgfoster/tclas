@@ -1001,10 +1001,15 @@ function tclas_gm_admin_page(): void {
 // ═══════════════════════════════════════════════════════════════════════════
 
 add_action( 'wp_enqueue_scripts', function () {
+	$dir = get_template_directory();
+
+	// The promo band (home page in season, /join/ always) needs only the stylesheet.
 	if ( ! tclas_gm_is_gift_page() ) {
+		if ( ( is_front_page() && tclas_gm_is_gift_season() ) || is_page_template( 'page-templates/page-join.php' ) ) {
+			wp_enqueue_style( 'tclas-gift', TCLAS_ASSETS . '/css/gift.css', [ 'tclas-main' ], filemtime( $dir . '/assets/css/gift.css' ) );
+		}
 		return;
 	}
-	$dir = get_template_directory();
 	wp_enqueue_style( 'tclas-gift', TCLAS_ASSETS . '/css/gift.css', [ 'tclas-main' ], filemtime( $dir . '/assets/css/gift.css' ) );
 	wp_enqueue_script( 'tclas-gift', TCLAS_ASSETS . '/js/gift.js', [], filemtime( $dir . '/assets/js/gift.js' ), true );
 }, 20 );
@@ -1028,5 +1033,52 @@ function tclas_gm_claim_form(): void {
 			</div>
 		</form>
 	</aside>
+	<?php
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SECTION 11 — Promo band (home page in season, /join/ always)
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Gift season: November 1 through January 6 (Epiphany), Minnesota time.
+ * Covers St. Nicholas Day, Christmas and the New Year. Filterable for testing
+ * or for a mid-year push: add_filter( 'tclas_gm_is_gift_season', '__return_true' ).
+ */
+function tclas_gm_is_gift_season(): bool {
+	$now   = current_datetime();
+	$month = (int) $now->format( 'n' );
+	$day   = (int) $now->format( 'j' );
+	$on    = $month >= 11 || ( 1 === $month && $day <= 6 );
+	return (bool) apply_filters( 'tclas_gm_is_gift_season', $on );
+}
+
+/**
+ * The "give a membership" band. Same layout as the home page's citizenship
+ * band, on a light background so the two never read as one block.
+ *
+ * @param string $context 'home' or 'join'.
+ */
+function tclas_gm_render_band( string $context = 'home' ): void {
+	$lede = __( 'A year of TCLAS membership makes a great gift for Christmas, the New Year, a birthday, or just because. Choose a card design, add your own note, and we’ll email the card now or on the day you pick.', 'tclas' );
+
+	if ( 'join' === $context ) {
+		$title = __( 'Know someone who’d love this?', 'tclas' );
+	} else {
+		$title = __( 'Give a year of TCLAS', 'tclas' );
+	}
+	?>
+	<section class="tclas-citizen-band tclas-gift-band" aria-label="<?php esc_attr_e( 'Gift memberships', 'tclas' ); ?>">
+		<div class="container-tclas tclas-citizen-band__inner">
+			<div class="tclas-citizen-band__copy">
+				<span class="tclas-eyebrow tclas-gift-band__eyebrow"><?php esc_html_e( 'Kaddoen · Gifts', 'tclas' ); ?></span>
+				<h2 class="tclas-citizen-band__title tclas-gift-band__title"><?php echo esc_html( $title ); ?></h2>
+				<p class="tclas-citizen-band__lede tclas-gift-band__lede"><?php echo esc_html( $lede ); ?></p>
+			</div>
+			<a href="<?php echo esc_url( tclas_gm_page_url() ); ?>" class="btn btn-primary btn-lg tclas-citizen-band__cta">
+				<?php esc_html_e( 'Give a membership', 'tclas' ); ?>
+			</a>
+		</div>
+	</section>
 	<?php
 }

@@ -236,17 +236,11 @@ if ( isset( $_GET['tclas_gate'] ) ) :
 			);
 			?>
 		</p>
-		<p class="tclas-tiers__note">
-			<?php
-			printf(
-				/* translators: %s: link to the gift membership page */
-				esc_html__( 'Know someone who’d love this? %s', 'tclas' ),
-				'<a href="' . esc_url( home_url( '/gift/' ) ) . '">' . esc_html__( 'Give a membership as a gift', 'tclas' ) . '</a>'
-			);
-			?>
-		</p>
 	</div>
 </section>
+
+<!-- ── Gift memberships (members and non-members alike) ─────────────────── -->
+<?php if ( function_exists( 'tclas_gm_render_band' ) ) { tclas_gm_render_band( 'join' ); } ?>
 
 <!-- ── Member perks ──────────────────────────────────────────────────────── -->
 <section class="tclas-section bg-ardoise tclas-join-perks-section">

@@ -102,3 +102,22 @@
   outline: 3px solid var(--c-crimson);
   outline-offset: 2px;
 }
+
+/* Promo band (front-page.php, page-join.php). Layout comes from
+   .tclas-citizen-band in main.css; this only swaps it to a light surface. */
+.tclas-gift-band {
+  background: var(--c-or-pale);
+  color: var(--c-body-text);
+  border-top: 1px solid var(--c-border);
+  border-bottom: 1px solid var(--c-border);
+}
+.tclas-gift-band .tclas-gift-band__eyebrow {
+  color: var(--c-crimson);
+}
+.tclas-gift-band .tclas-gift-band__title {
+  color: var(--c-ardoise-dk);
+}
+.tclas-gift-band .tclas-gift-band__lede {
+  color: var(--c-body-text);
+  max-width: 52ch;
+}

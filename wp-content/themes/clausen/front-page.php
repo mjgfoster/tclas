@@ -93,7 +93,12 @@ if ( ! $hero_cta2_url )   $hero_cta2_url   = '/about/';
 	</div>
 </section>
 
-<!-- ── 1.5 CITIZENSHIP CONVERSION BAND ──────────────────────────────────── -->
+<!-- ── 1.5 CONVERSION BAND ─────────────────────────────────────────────────
+     Gift season (Nov 1 – Jan 6): gift memberships take the slot.
+     The rest of the year: the citizenship quiz. -->
+<?php if ( function_exists( 'tclas_gm_render_band' ) && tclas_gm_is_gift_season() ) : ?>
+<?php tclas_gm_render_band( 'home' ); ?>
+<?php else : ?>
 <section class="tclas-citizen-band" aria-label="<?php esc_attr_e( 'Luxembourg citizenship', 'tclas' ); ?>">
 	<div class="container-tclas tclas-citizen-band__inner">
 		<div class="tclas-citizen-band__copy">
@@ -108,6 +113,7 @@ if ( ! $hero_cta2_url )   $hero_cta2_url   = '/about/';
 		</a>
 	</div>
 </section>
+<?php endif; ?>
 
 <!-- ── 2. EVENTS ────────────────────────────────────────────────────────── -->
 <section class="tclas-events" id="events">
