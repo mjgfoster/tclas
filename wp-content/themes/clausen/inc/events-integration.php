@@ -28,6 +28,31 @@ function tclas_get_upcoming_events( int $limit = 3 ): array {
 }
 
 /**
+ * An event's optional subtitle ("A Conversation with …"), or ''.
+ *
+ * Shown under the title on the event page and event cards. Places with room
+ * for only one line (browser tab, search results, calendar exports) use
+ * tclas_event_full_title() instead. Emails keep the short title.
+ */
+function tclas_event_subtitle( int $event_id ): string {
+	return trim( (string) get_post_meta( $event_id, '_tclas_event_subtitle', true ) );
+}
+
+/**
+ * "Title: Subtitle" when a subtitle is set, otherwise the plain title.
+ * Returns plain text (entities decoded); escape at output.
+ */
+function tclas_event_full_title( int $event_id ): string {
+	$title    = html_entity_decode( get_the_title( $event_id ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	$subtitle = tclas_event_subtitle( $event_id );
+	if ( '' === $subtitle ) {
+		return $title;
+	}
+	// A title already ending in punctuation ("Who Were They?") gets no colon.
+	return preg_match( '/[:?!.]$/u', $title ) ? $title . ' ' . $subtitle : $title . ': ' . $subtitle;
+}
+
+/**
  * Should this event's venue/location be hidden from the current viewer?
  *
  * Members-only events share their location with members (and admins) only.
@@ -53,13 +78,14 @@ function tclas_render_event_card( WP_Post $event ): void {
 	$venue    = tclas_event_location_hidden( $event->ID ) ? '' : tribe_get_venue( $event->ID );
 	$permalink = get_permalink( $event->ID );
 	$title    = get_the_title( $event->ID );
+	$subtitle = tclas_event_subtitle( $event->ID );
 	$members  = get_post_meta( $event->ID, '_tclas_members_only', true );
 	$excerpt  = get_the_excerpt( $event->ID );
 
 	// Build a clean, human-readable accessible name for the whole-card link so
 	// screen readers announce "Title — date — time — venue" instead of the raw
 	// concatenation of every nested node.
-	$label_parts = [ $title, $date_str ];
+	$label_parts = [ tclas_event_full_title( $event->ID ), $date_str ];
 	if ( $time_str ) { $label_parts[] = $time_str; }
 	if ( $venue )    { $label_parts[] = $venue; }
 	if ( $members )  { $label_parts[] = __( 'Members only', 'tclas' ); }
@@ -89,6 +115,9 @@ function tclas_render_event_card( WP_Post $event ): void {
 				</time>
 
 				<h3 class="tclas-event-card__title"><?php echo esc_html( $title ); ?></h3>
+				<?php if ( $subtitle ) : ?>
+					<p class="tclas-event-card__subtitle"><?php echo esc_html( $subtitle ); ?></p>
+				<?php endif; ?>
 
 				<?php if ( $excerpt ) : ?>
 					<p class="tclas-event-card__excerpt"><?php echo esc_html( wp_trim_words( $excerpt, 20 ) ); ?></p>
@@ -164,6 +193,36 @@ function tclas_events_meta_box_register(): void {
 	);
 }
 add_action( 'add_meta_boxes', 'tclas_events_meta_box_register' );
+
+/**
+ * Subtitle field, directly under the event title on the edit screen (classic
+ * editor). Saved by tclas_events_meta_box_save(), which shares the form and
+ * the meta box's nonce.
+ *
+ * @param WP_Post $post  The post being edited.
+ */
+function tclas_events_subtitle_field( WP_Post $post ): void {
+	if ( ! class_exists( 'Tribe__Events__Main' ) || Tribe__Events__Main::POSTTYPE !== $post->post_type ) {
+		return;
+	}
+	?>
+	<div style="margin:12px 0 4px;">
+		<label for="tclas_event_subtitle" class="screen-reader-text"><?php esc_html_e( 'Subtitle', 'tclas' ); ?></label>
+		<input
+			type="text"
+			id="tclas_event_subtitle"
+			name="tclas_event_subtitle"
+			value="<?php echo esc_attr( tclas_event_subtitle( $post->ID ) ); ?>"
+			placeholder="<?php esc_attr_e( 'Subtitle (optional), e.g. A Conversation with Darcy Theisen', 'tclas' ); ?>"
+			style="width:100%;box-sizing:border-box;font-size:1.2em;padding:4px 8px;"
+		>
+		<p class="description" style="margin-top:4px;">
+			<?php esc_html_e( 'Shown under the title on the event page and event cards. The browser tab, search results and calendar downloads show "Title: Subtitle". Emails use the title only.', 'tclas' ); ?>
+		</p>
+	</div>
+	<?php
+}
+add_action( 'edit_form_after_title', 'tclas_events_subtitle_field' );
 
 /**
  * Render the TCLAS Event Settings meta box.
@@ -248,6 +307,16 @@ function tclas_events_meta_box_save( int $post_id ): void {
 		update_post_meta( $post_id, '_tclas_featured_event', '1' );
 	} else {
 		delete_post_meta( $post_id, '_tclas_featured_event' );
+	}
+
+	// Subtitle
+	if ( isset( $_POST['tclas_event_subtitle'] ) ) {
+		$subtitle = sanitize_text_field( wp_unslash( $_POST['tclas_event_subtitle'] ) );
+		if ( '' !== $subtitle ) {
+			update_post_meta( $post_id, '_tclas_event_subtitle', $subtitle );
+		} else {
+			delete_post_meta( $post_id, '_tclas_event_subtitle' );
+		}
 	}
 
 	// Members only
@@ -404,6 +473,9 @@ function tclas_is_events_archive(): bool {
 function tclas_events_document_title( array $parts ): array {
 	if ( tclas_is_events_archive() ) {
 		$parts['title'] = __( 'Events', 'tclas' );
+	} elseif ( is_singular( 'tribe_events' ) ) {
+		// Single event: "Title: Subtitle" so the full name shows in the tab.
+		$parts['title'] = tclas_event_full_title( get_queried_object_id() );
 	}
 	return $parts;
 }
@@ -421,6 +493,18 @@ add_filter( 'document_title_parts', 'tclas_events_document_title', 20 );
 function tclas_events_tsf_title( $title, $args ) {
 	if ( ! isset( $args ) && tclas_is_events_archive() ) {
 		return __( 'Events', 'tclas' );
+	}
+	// Single event with a subtitle: "Title: Subtitle" in <title>, og:title and
+	// search results. Only TSF's generated title is touched; a custom SEO title
+	// typed into the event's SEO box still wins.
+	$event_id = 0;
+	if ( ! isset( $args ) ) {
+		$event_id = is_singular( 'tribe_events' ) ? get_queried_object_id() : 0;
+	} elseif ( ! empty( $args['id'] ) && empty( $args['tax'] ) && empty( $args['taxonomy'] ) && empty( $args['pta'] ) ) {
+		$event_id = 'tribe_events' === get_post_type( (int) $args['id'] ) ? (int) $args['id'] : 0;
+	}
+	if ( $event_id && '' !== tclas_event_subtitle( $event_id ) ) {
+		return tclas_event_full_title( $event_id );
 	}
 	return $title;
 }
@@ -533,6 +617,12 @@ add_filter( 'tribe_ical_feed_item', function ( array $item, WP_Post $event_post 
 	if ( tclas_event_location_hidden( $event_post->ID ) ) {
 		unset( $item['LOCATION'], $item['GEO'] );
 	}
+	// Calendar entries get the full "Title: Subtitle" name. iCal text needs
+	// backslash, semicolon, comma and newline escaped (RFC 5545 §3.3.11).
+	if ( '' !== tclas_event_subtitle( $event_post->ID ) ) {
+		$summary         = str_replace( [ '\\', ';', ',', "\n" ], [ '\\\\', '\;', '\,', '\n' ], tclas_event_full_title( $event_post->ID ) );
+		$item['SUMMARY'] = 'SUMMARY:' . $summary;
+	}
 	return $item;
 }, 10, 2 );
 
@@ -544,6 +634,9 @@ add_filter( 'tribe_ical_feed_item', function ( array $item, WP_Post $event_post 
 add_filter( 'tribe_json_ld_event_object', function ( $data, $args, $post ) {
 	if ( $post instanceof WP_Post && isset( $data->location ) && tclas_event_location_hidden( $post->ID ) ) {
 		unset( $data->location );
+	}
+	if ( $post instanceof WP_Post && is_object( $data ) && '' !== tclas_event_subtitle( $post->ID ) ) {
+		$data->name = tclas_event_full_title( $post->ID );
 	}
 	return $data;
 }, 10, 3 );

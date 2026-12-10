@@ -76,7 +76,8 @@ if ( is_singular( 'tribe_events' ) ) :
 	// Add to Calendar URLs
 	$end_date_meta = get_post_meta( $eid, '_EventEndDate', true ); // stored as 'Y-m-d H:i:s' local time
 	$end_ts        = $end_date_meta ? (int) strtotime( $end_date_meta ) : $start_ts + 7200;
-	$cal_title     = rawurlencode( get_the_title( $eid ) );
+	$subtitle      = tclas_event_subtitle( $eid );
+	$cal_title     = rawurlencode( tclas_event_full_title( $eid ) );
 	$cal_location  = rawurlencode( trim( implode( ', ', array_filter( [ $venue_name, $venue_addr, $venue_city ] ) ) ) );
 	$cal_details   = rawurlencode( wp_strip_all_tags( get_the_excerpt( $eid ) ) );
 	$gc_dates      = date( 'Ymd', $start_ts ) . 'T' . date( 'His', $start_ts )
@@ -104,7 +105,7 @@ if ( is_singular( 'tribe_events' ) ) :
 	$jsonld = [
 		'@context'    => 'https://schema.org',
 		'@type'       => 'Event',
-		'name'        => get_the_title( $eid ),
+		'name'        => tclas_event_full_title( $eid ),
 		'startDate'   => $start_date_meta ? date( 'c', strtotime( $start_date_meta ) ) : '',
 		'endDate'     => $end_date_full ? date( 'c', strtotime( $end_date_full ) ) : '',
 		'description' => wp_strip_all_tags( get_the_excerpt( $eid ) ),
@@ -149,6 +150,9 @@ if ( is_singular( 'tribe_events' ) ) :
 		<div class="tclas-event-header__row">
 			<h1 class="tclas-page-header__title"><?php echo esc_html( get_the_title( $eid ) ); ?></h1>
 		</div>
+		<?php if ( $subtitle ) : ?>
+			<p class="tclas-page-header__subtitle tclas-event-header__subtitle"><?php echo esc_html( $subtitle ); ?></p>
+		<?php endif; ?>
 	</div>
 </div>
 
@@ -333,6 +337,7 @@ else :
 <?php if ( $featured ) :
 	$f_id       = $featured->ID;
 	$f_title    = get_the_title( $f_id );
+	$f_subtitle = tclas_event_subtitle( $f_id );
 	$f_start    = tribe_get_start_date( $f_id, false, 'U' );
 	$f_date     = date_i18n( 'l, F j, Y', $f_start );
 	$f_time     = tribe_get_start_time( $f_id );
@@ -367,6 +372,9 @@ else :
 				<h2 class="tclas-featured-event__title">
 					<a href="<?php echo esc_url( get_permalink( $f_id ) ); ?>"><?php echo esc_html( $f_title ); ?></a>
 				</h2>
+				<?php if ( $f_subtitle ) : ?>
+					<p class="tclas-featured-event__subtitle"><?php echo esc_html( $f_subtitle ); ?></p>
+				<?php endif; ?>
 
 				<?php if ( $f_excerpt ) : ?>
 					<p class="tclas-featured-event__excerpt"><?php echo esc_html( wp_trim_words( $f_excerpt, 30 ) ); ?></p>

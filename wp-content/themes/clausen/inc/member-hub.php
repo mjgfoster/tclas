@@ -63,7 +63,7 @@ function tclas_hub_upcoming_events_snippet(): string {
 	$out = '<ul style="list-style:none;padding:0;margin:0;font-size:0.85rem;">';
 	foreach ( $events as $event ) {
 		$date  = tribe_get_start_date( $event->ID, false, 'M j' );
-		$title = get_the_title( $event->ID );
+		$title = function_exists( 'tclas_event_full_title' ) ? tclas_event_full_title( $event->ID ) : get_the_title( $event->ID );
 		$url   = get_permalink( $event->ID );
 		$out  .= '<li style="padding:0.2rem 0;"><strong>' . esc_html( $date ) . '</strong> — <a href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a></li>';
 	}

@@ -147,6 +147,19 @@
 .tclas-featured-event__title a:hover {
   color: var(--c-crimson);
 }
+.tclas-featured-event__title:has(+ .tclas-featured-event__subtitle) {
+  margin-bottom: 0.35rem;
+}
+.tclas-featured-event__subtitle {
+  font-size: var(--text-lg);
+  color: var(--c-muted);
+  margin: 0 0 0.75rem;
+}
+
+/* Event page header: subtitle sits under the title row. */
+.tclas-event-header__subtitle {
+  margin: 0.35rem 0 0;
+}
 
 .tclas-featured-event__excerpt {
   font-size: 0.95rem;
