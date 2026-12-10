@@ -150,15 +150,17 @@
 .tclas-featured-event__title:has(+ .tclas-featured-event__subtitle) {
   margin-bottom: 0.35rem;
 }
+/* Event subtitles: the heading's own type (serif, bold, ardoise) at ~75% of
+   the title it sits under. Base rule lives in main.css with the card one. */
 .tclas-featured-event__subtitle {
-  font-size: var(--text-lg);
-  color: var(--c-muted);
+  font-size: clamp(1.05rem, 1.875vw, 1.425rem); /* 75% of the featured title */
   margin: 0 0 0.75rem;
 }
 
-/* Event page header: subtitle sits under the title row. */
+/* Event page header: subtitle under the h1, 75% of its size. */
 .tclas-event-header__subtitle {
-  margin: 0.35rem 0 0;
+  font-size: clamp(1.425rem, 3.375vw, 2.0625rem);
+  margin: 0.25rem 0 0;
 }
 
 .tclas-featured-event__excerpt {

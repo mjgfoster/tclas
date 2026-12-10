@@ -151,7 +151,7 @@ if ( is_singular( 'tribe_events' ) ) :
 			<h1 class="tclas-page-header__title"><?php echo esc_html( get_the_title( $eid ) ); ?></h1>
 		</div>
 		<?php if ( $subtitle ) : ?>
-			<p class="tclas-page-header__subtitle tclas-event-header__subtitle"><?php echo esc_html( $subtitle ); ?></p>
+			<p class="tclas-event-header__subtitle"><?php echo esc_html( $subtitle ); ?></p>
 		<?php endif; ?>
 	</div>
 </div>

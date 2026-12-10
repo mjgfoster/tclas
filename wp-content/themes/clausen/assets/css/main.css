@@ -2404,12 +2404,23 @@ button.tclas-nav__link {
   color: var(--c-ardoise);
 }
 
-/* Optional event subtitle — body size, set off by colour, not by shrinking. */
+/* Optional event subtitle: same type as the heading above it, about 75% of
+   its size. The card version stops at 1rem so it never drops below body text. */
+.tclas-event-card__subtitle,
+.tclas-featured-event__subtitle,
+.tclas-event-header__subtitle {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+  color: var(--c-ardoise);
+}
 .tclas-event-card__title:has(+ .tclas-event-card__subtitle) {
   margin-bottom: 0.25rem;
 }
 .tclas-event-card__subtitle {
-  color: var(--c-muted);
+  font-size: clamp(1rem, 1.65vw, 1.2rem);
   margin: 0 0 0.75rem;
 }
 
