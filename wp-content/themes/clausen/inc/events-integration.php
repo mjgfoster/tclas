@@ -265,7 +265,7 @@ function tclas_render_event_members_info( int $event_id, bool $already_gated = f
 		<section class="tclas-event-members-info" aria-labelledby="tclas-members-info-label">
 			<p class="tclas-event-members-info__label" id="tclas-members-info-label">
 				<?php echo $icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-				<?php esc_html_e( 'For members', 'tclas' ); ?>
+				<?php esc_html_e( 'Just for TCLAS members', 'tclas' ); ?>
 			</p>
 			<div class="tclas-event-members-info__body">
 				<?php echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kses'd, then oEmbed ?>
@@ -838,7 +838,7 @@ add_action( 'tribe_template_after_include', function ( $file, $name, $template )
 	<tr>
 		<td class="tec-tickets__email-table-content-post-description-container">
 			<header class="tec-tickets__email-table-content__section-header">
-				<?php esc_html_e( 'For members', 'tclas' ); ?>
+				<?php esc_html_e( 'Just for TCLAS members', 'tclas' ); ?>
 			</header>
 			<?php echo wp_kses_post( $html ); ?>
 		</td>
