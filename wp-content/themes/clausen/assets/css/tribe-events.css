@@ -645,6 +645,12 @@
   padding: 1.25rem 1.5rem;
   margin-bottom: 1.75rem;
 }
+/* The description's last paragraph has no bottom margin, so space the box
+   (and the logged-out "log in or join" note in its place) off the copy. */
+.tclas-event-description + .tclas-event-members-info,
+.tclas-event-description + .tclas-event-members-gate {
+  margin-top: 1.75rem;
+}
 .tclas-event-members-info__label {
   display: flex;
   align-items: center;
