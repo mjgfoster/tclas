@@ -637,6 +637,26 @@
   gap: 0.75rem;
 }
 
+/* Members' information panel (livestream links etc.), members only. */
+.tclas-event-members-info {
+  border: 1px solid var(--c-or-pale-dk);
+  border-left: 4px solid var(--c-ardoise);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.75rem;
+}
+.tclas-event-members-info__label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  color: var(--c-ardoise);
+  margin: 0 0 0.5rem;
+}
+.tclas-event-members-info__body > :last-child {
+  margin-bottom: 0;
+}
+
 .tclas-event-image {
   margin-bottom: 1.75rem;
 }

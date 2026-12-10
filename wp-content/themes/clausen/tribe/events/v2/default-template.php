@@ -289,6 +289,15 @@ if ( is_singular( 'tribe_events' ) ) :
 				</div>
 
 				<?php
+				// Members' information (livestream link etc.): shown to members,
+				// a log-in prompt for everyone else. Skipped when the location
+				// gate above already asked a non-member to log in.
+				if ( function_exists( 'tclas_render_event_members_info' ) ) {
+					tclas_render_event_members_info( $eid, $loc_hidden );
+				}
+				?>
+
+				<?php
 				// Event Tickets prints its RSVP/ticket form on this action; this
 				// custom template bypasses TEC's single-event view, so fire it
 				// here. Gated two ways: PMPro page restriction (fully private

@@ -195,6 +195,107 @@ function tclas_events_meta_box_register(): void {
 add_action( 'add_meta_boxes', 'tclas_events_meta_box_register' );
 
 /**
+ * "Members' information" editor box on event edit screens: livestream links,
+ * door codes, anything only members should see. Stored in the protected meta
+ * key _tclas_members_info, so it never reaches the REST API, feeds, iCal,
+ * search or the excerpt. Saved by tclas_events_meta_box_save().
+ */
+function tclas_events_members_info_box_register(): void {
+	if ( ! class_exists( 'Tribe__Events__Main' ) ) {
+		return;
+	}
+	add_meta_box(
+		'tclas_event_members_info',
+		__( "Members' information", 'tclas' ),
+		'tclas_events_members_info_box_render',
+		Tribe__Events__Main::POSTTYPE,
+		'normal',
+		'high'
+	);
+}
+add_action( 'add_meta_boxes', 'tclas_events_members_info_box_register' );
+
+/**
+ * Render the Members' information editor.
+ *
+ * @param WP_Post $post  The event post.
+ */
+function tclas_events_members_info_box_render( WP_Post $post ): void {
+	?>
+	<p class="description" style="margin:4px 0 10px;">
+		<?php esc_html_e( 'Only logged-in members (and admins) see this, below the event description. Everyone else sees a short "log in or join" note instead. Good for livestream links. A YouTube link on its own line becomes an embedded player.', 'tclas' ); ?>
+	</p>
+	<?php
+	wp_editor(
+		(string) get_post_meta( $post->ID, '_tclas_members_info', true ),
+		'tclas_members_info',
+		[
+			'textarea_name' => 'tclas_members_info',
+			'textarea_rows' => 6,
+			'media_buttons' => false,
+		]
+	);
+}
+
+/**
+ * Print the Members' information panel on the single event page: the content
+ * for members, a log-in/join prompt for everyone else. Prints nothing when
+ * the field is empty.
+ *
+ * @param int  $event_id        Event ID.
+ * @param bool $already_gated   True when the page already shows a members
+ *                              log-in prompt (members-only location), so a
+ *                              second one would be noise.
+ */
+function tclas_render_event_members_info( int $event_id, bool $already_gated = false ): void {
+	$raw = trim( (string) get_post_meta( $event_id, '_tclas_members_info', true ) );
+	if ( '' === $raw ) {
+		return;
+	}
+
+	if ( function_exists( 'tclas_is_member' ) && tclas_is_member() ) {
+		// Clean first, then embed: oEmbed adds iframes that kses would strip.
+		$html = wp_kses_post( $raw );
+		if ( isset( $GLOBALS['wp_embed'] ) ) {
+			$html = $GLOBALS['wp_embed']->autoembed( $html );
+		}
+		$html = wpautop( do_shortcode( $html ) );
+		$icon = '<svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+		?>
+		<section class="tclas-event-members-info" aria-labelledby="tclas-members-info-label">
+			<p class="tclas-event-members-info__label" id="tclas-members-info-label">
+				<?php echo $icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<?php esc_html_e( 'For members', 'tclas' ); ?>
+			</p>
+			<div class="tclas-event-members-info__body">
+				<?php echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kses'd, then oEmbed ?>
+			</div>
+		</section>
+		<?php
+		return;
+	}
+
+	if ( $already_gated ) {
+		return;
+	}
+	?>
+	<div class="tclas-event-members-gate">
+		<p><?php esc_html_e( 'TCLAS members will find more details here, like how to join online. Log in to see them, or become a member.', 'tclas' ); ?></p>
+		<div class="tclas-event-members-gate__actions">
+			<?php if ( ! is_user_logged_in() ) : ?>
+				<a href="<?php echo esc_url( wp_login_url( get_permalink( $event_id ) ) ); ?>" class="btn btn-outline-ardoise">
+					<?php esc_html_e( 'Member log in', 'tclas' ); ?>
+				</a>
+			<?php endif; ?>
+			<a href="<?php echo esc_url( home_url( '/join/' ) ); ?>" class="btn btn-primary">
+				<?php esc_html_e( 'Become a member', 'tclas' ); ?>
+			</a>
+		</div>
+	</div>
+	<?php
+}
+
+/**
  * Subtitle field, directly under the event title on the edit screen (classic
  * editor). Saved by tclas_events_meta_box_save(), which shares the form and
  * the meta box's nonce.
@@ -313,9 +414,20 @@ function tclas_events_meta_box_save( int $post_id ): void {
 	if ( isset( $_POST['tclas_event_subtitle'] ) ) {
 		$subtitle = sanitize_text_field( wp_unslash( $_POST['tclas_event_subtitle'] ) );
 		if ( '' !== $subtitle ) {
-			update_post_meta( $post_id, '_tclas_event_subtitle', $subtitle );
+			update_post_meta( $post_id, '_tclas_event_subtitle', wp_slash( $subtitle ) );
 		} else {
 			delete_post_meta( $post_id, '_tclas_event_subtitle' );
+		}
+	}
+
+	// Members' information (rich text). Only touched when the editor was on
+	// the form, so other save paths can't wipe it.
+	if ( isset( $_POST['tclas_members_info'] ) ) {
+		$info = trim( wp_kses_post( wp_unslash( $_POST['tclas_members_info'] ) ) );
+		if ( '' !== $info ) {
+			update_post_meta( $post_id, '_tclas_members_info', wp_slash( $info ) );
+		} else {
+			delete_post_meta( $post_id, '_tclas_members_info' );
 		}
 	}
 
