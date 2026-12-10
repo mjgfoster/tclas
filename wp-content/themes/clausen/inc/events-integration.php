@@ -784,3 +784,64 @@ function tclas_render_events_empty(): void {
 	</div>
 	<?php
 }
+
+// ── Members' information in RSVP / ticket emails ────────────────────────────
+
+/**
+ * Is this ticket-email recipient a member who should get the Members'
+ * information? Uses the WordPress user who made the RSVP, falling back to a
+ * user with the attendee's email address. Admins count, as on the site.
+ *
+ * @param array $tickets  The email's attendee rows (Event Tickets format).
+ */
+function tclas_ticket_email_goes_to_member( array $tickets ): bool {
+	$first   = $tickets[0] ?? [];
+	$user_id = (int) ( $first['user_id'] ?? 0 );
+	if ( ! $user_id && ! empty( $first['holder_email'] ) ) {
+		$user    = get_user_by( 'email', (string) $first['holder_email'] );
+		$user_id = $user ? (int) $user->ID : 0;
+	}
+	if ( ! $user_id ) {
+		return false;
+	}
+	if ( user_can( $user_id, 'manage_options' ) ) {
+		return true;
+	}
+	return function_exists( 'tclas_has_active_membership' ) && tclas_has_active_membership( $user_id );
+}
+
+/**
+ * Add the event's Members' information to Event Tickets' RSVP and ticket
+ * emails, after the event description, when the recipient is a member.
+ * Non-members get nothing extra (no teaser). Links stay links; a bare
+ * YouTube URL becomes a clickable link, since email can't embed video.
+ * The "not going" email is a different template and is left alone.
+ */
+add_action( 'tribe_template_after_include', function ( $file, $name, $template ) {
+	if ( 'template-parts/body/post-description' !== implode( '/', (array) $name ) ) {
+		return;
+	}
+	if ( ! $template instanceof Tribe__Template ) {
+		return;
+	}
+	$email = $template->get( 'email' );
+	if ( ! ( $email instanceof \TEC\Tickets\Emails\Email\RSVP || $email instanceof \TEC\Tickets\Emails\Email\Ticket ) ) {
+		return;
+	}
+	$post_id = (int) $template->get( 'post_id' );
+	$raw     = $post_id ? trim( (string) get_post_meta( $post_id, '_tclas_members_info', true ) ) : '';
+	if ( '' === $raw || ! tclas_ticket_email_goes_to_member( (array) $template->get( 'tickets' ) ) ) {
+		return;
+	}
+	$html = wpautop( make_clickable( wp_kses_post( $raw ) ) );
+	?>
+	<tr>
+		<td class="tec-tickets__email-table-content-post-description-container">
+			<header class="tec-tickets__email-table-content__section-header">
+				<?php esc_html_e( 'For members', 'tclas' ); ?>
+			</header>
+			<?php echo wp_kses_post( $html ); ?>
+		</td>
+	</tr>
+	<?php
+}, 10, 3 );
