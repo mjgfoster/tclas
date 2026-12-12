@@ -6455,6 +6455,45 @@ button.tclas-nav__link {
   outline-offset: 2px;
 }
 
+/* Caption panel added by assets/js/photo-captions.js (core hides captions
+   in full-screen view). Sits along the bottom; the script shrinks and
+   lifts the photo so the caption never covers it. */
+.wp-lightbox-overlay .tclas-lightbox-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2000003;
+  max-height: 40vh;
+  overflow-y: auto;
+  padding: 0 80px 1.25rem;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  text-align: center;
+}
+.wp-lightbox-overlay .tclas-lightbox-caption[hidden],
+.wp-lightbox-overlay:not(.active) .tclas-lightbox-caption {
+  display: none;
+}
+.wp-lightbox-overlay .tclas-lightbox-caption p {
+  max-width: 60ch;
+  margin: 0 auto;
+  white-space: pre-line; /* keep line breaks typed into the full caption */
+}
+.wp-lightbox-overlay .tclas-lightbox-caption__credit {
+  margin-top: 0.25rem !important;
+  color: rgba(255, 255, 255, 0.75);
+  font-style: italic;
+}
+@media (max-width: 959px) {
+  /* Below 960px core puts the arrows in the bottom corners: keep text above them. */
+  .wp-lightbox-overlay .tclas-lightbox-caption {
+    padding: 0 1.25rem 72px;
+  }
+}
+
 .tclas-single__divider {
   border: none;
   border-top: 2px solid var(--c-border);
