@@ -6365,6 +6365,96 @@ button.tclas-nav__link {
   text-decoration: underline;
 }
 
+/* ── Photo galleries (core Gallery block) ───────────────────────────────
+   Even grid instead of core's flex rows, so a short last row stays the
+   same size instead of stretching one photo across the column. Cropped
+   galleries use a uniform 4:3 crop; uncropped ones keep each photo's
+   shape. Captions sit under the photo in the theme's caption style
+   rather than over it. Tapping a photo opens core's lightbox. */
+.entry-content .wp-block-gallery.has-nested-images {
+  --tclas-gallery-cols: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--tclas-gallery-cols), minmax(0, 1fr));
+  align-items: start;
+  gap: 0.75rem;
+  margin: 2rem 0 2.5rem;
+}
+.entry-content .wp-block-gallery.has-nested-images.columns-1 { --tclas-gallery-cols: 1; }
+.entry-content .wp-block-gallery.has-nested-images.columns-2 { --tclas-gallery-cols: 2; }
+.entry-content .wp-block-gallery.has-nested-images.columns-4,
+.entry-content .wp-block-gallery.has-nested-images.columns-5,
+.entry-content .wp-block-gallery.has-nested-images.columns-6,
+.entry-content .wp-block-gallery.has-nested-images.columns-7,
+.entry-content .wp-block-gallery.has-nested-images.columns-8 { --tclas-gallery-cols: 4; }
+@media (max-width: 575px) {
+  .entry-content .wp-block-gallery.has-nested-images:not(.columns-1) { --tclas-gallery-cols: 2; }
+}
+.entry-content .wp-block-gallery.has-nested-images figure.wp-block-image:not(#individual-image) {
+  width: auto;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.entry-content .wp-block-gallery.has-nested-images figure.wp-block-image:not(#individual-image) img {
+  margin: 0;
+  width: 100%;
+  height: auto;
+}
+.entry-content .wp-block-gallery.has-nested-images.is-cropped figure.wp-block-image:not(#individual-image) img {
+  flex: none;
+  aspect-ratio: 4 / 3; /* phone-camera shape: landscape phone photos aren't cropped */
+  object-fit: cover;
+}
+.entry-content .wp-block-gallery.has-nested-images figure.wp-block-image:has(figcaption)::before {
+  display: none;
+}
+.entry-content .wp-block-gallery.has-nested-images figure.wp-block-image figcaption,
+.entry-content .wp-block-gallery.has-nested-images > figcaption.blocks-gallery-caption {
+  position: static;
+  max-height: none;
+  overflow: visible;
+  margin: 0;
+  padding: 0.4rem 0 0;
+  background: none;
+  text-shadow: none;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--c-muted);
+}
+.entry-content .wp-block-gallery.has-nested-images > figcaption.blocks-gallery-caption {
+  grid-column: 1 / -1;
+  padding-top: 0;
+}
+
+/* Lightbox: dark backdrop for photos, larger white controls. Core sets
+   the backdrop and control colors inline from the theme, hence !important. */
+.wp-lightbox-overlay .scrim {
+  background-color: #111a20 !important;
+  opacity: 0.96;
+}
+.wp-lightbox-overlay button {
+  fill: #fff !important;
+  color: #fff;
+}
+.wp-lightbox-overlay .wp-lightbox-navigation-button-prev,
+.wp-lightbox-overlay .wp-lightbox-navigation-button-next,
+.wp-lightbox-overlay .wp-lightbox-close-button {
+  min-width: 48px;
+  min-height: 48px;
+}
+.wp-lightbox-overlay .wp-lightbox-navigation-icon svg,
+.wp-lightbox-overlay .wp-lightbox-close-icon svg {
+  width: 28px;
+  height: 28px;
+}
+.wp-lightbox-overlay button:focus-visible {
+  outline: 2px solid var(--c-gold);
+  outline-offset: 2px;
+}
+
 .tclas-single__divider {
   border: none;
   border-top: 2px solid var(--c-border);
