@@ -140,7 +140,7 @@ if ( $welcome_post ) :
 
 		<?php if ( $_w_cover_id ) : ?>
 		<div class="tclas-issue-welcome__cover">
-			<?php echo get_the_post_thumbnail( $welcome_post->ID, 'large', [ 'alt' => esc_attr( $issue_label ) ] ); ?>
+			<?php echo get_the_post_thumbnail( $welcome_post->ID, 'large' ); ?>
 		</div>
 		<?php endif; ?>
 
