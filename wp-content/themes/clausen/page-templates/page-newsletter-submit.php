@@ -86,7 +86,7 @@ $default_email = $user->ID ? $user->user_email : '';
 
 <div class="tclas-page-header">
 	<div class="container-tclas">
-		<?php tclas_breadcrumb( __( 'Submit a Story', 'tclas' ) ); ?>
+		<?php tclas_breadcrumb( __( 'Submit a Story', 'tclas' ), false, [ tclas_magazine_crumb() ] ); ?>
 		<h1 class="tclas-page-header__title"><?php esc_html_e( 'Submit a Story', 'tclas' ); ?></h1>
 	</div>
 </div>

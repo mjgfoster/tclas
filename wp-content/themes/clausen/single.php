@@ -84,7 +84,7 @@ while ( have_posts() ) :
 				<!-- Featured image (if set) -->
 				<?php if ( $show_thumb ) : ?>
 				<figure class="tclas-article-body__image">
-					<?php the_post_thumbnail( 'large', [ 'alt' => esc_attr( get_the_title() ) ] ); ?>
+					<?php the_post_thumbnail( 'large' ); ?>
 					<?php if ( $caption ) : ?>
 					<figcaption class="tclas-article-body__caption"><?php echo esc_html( $caption ); ?></figcaption>
 					<?php endif; ?>
@@ -238,7 +238,7 @@ while ( have_posts() ) :
 
 <?php if ( $show_thumb ) : ?>
 <figure class="tclas-article-hero-image">
-	<?php the_post_thumbnail( 'full', [ 'alt' => esc_attr( get_the_title() ) ] ); ?>
+	<?php the_post_thumbnail( 'full' ); ?>
 	<?php if ( $caption ) : ?>
 		<figcaption class="tclas-article-hero-image__caption"><?php echo esc_html( $caption ); ?></figcaption>
 	<?php endif; ?>

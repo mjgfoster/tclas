@@ -80,10 +80,12 @@ function tclas_breadcrumb_short_title(): string {
 /**
  * Render a simple breadcrumb: Home › Page Title.
  *
- * @param string $title  Override for the current page title (optional).
- * @param bool   $light  Use light variant for dark backgrounds.
+ * @param string $title   Override for the current page title (optional).
+ * @param bool   $light   Use light variant for dark backgrounds.
+ * @param array  $parents Extra steps between Home and the current page:
+ *                        list of [ 'name' => …, 'url' => … ].
  */
-function tclas_breadcrumb( string $title = '', bool $light = false ): void {
+function tclas_breadcrumb( string $title = '', bool $light = false, array $parents = [] ): void {
 	if ( ! $title ) {
 		$title = tclas_breadcrumb_short_title();
 	}
@@ -111,12 +113,25 @@ function tclas_breadcrumb( string $title = '', bool $light = false ): void {
 		$position++;
 	}
 
-	$breadcrumb_items[] = [
+	foreach ( $parents as $parent ) {
+		$breadcrumb_items[] = [
+			'@type'    => 'ListItem',
+			'position' => $position,
+			'name'     => $parent['name'],
+			'item'     => $parent['url'],
+		];
+		$position++;
+	}
+
+	$current = [
 		'@type'    => 'ListItem',
 		'position' => $position,
 		'name'     => $title,
-		'item'     => get_permalink(),
 	];
+	if ( is_singular() ) {
+		$current['item'] = get_permalink();
+	}
+	$breadcrumb_items[] = $current;
 
 	// Output BreadcrumbList schema
 	$breadcrumb_schema = [
@@ -133,6 +148,10 @@ function tclas_breadcrumb( string $title = '', bool $light = false ): void {
 			<a href="<?php echo esc_url( home_url( '/member-hub/' ) ); ?>"><?php esc_html_e( 'Member hub', 'tclas' ); ?></a>
 			<span class="tclas-breadcrumb__sep" aria-hidden="true">›</span>
 		<?php endif; ?>
+		<?php foreach ( $parents as $parent ) : ?>
+			<a href="<?php echo esc_url( $parent['url'] ); ?>"><?php echo esc_html( $parent['name'] ); ?></a>
+			<span class="tclas-breadcrumb__sep" aria-hidden="true">›</span>
+		<?php endforeach; ?>
 		<span class="tclas-breadcrumb__current" aria-current="page"><?php echo esc_html( $title ); ?></span>
 	</nav>
 	<?php

@@ -45,15 +45,7 @@ $_excerpt = function( WP_Post $p, int $words = 25 ): string {
 
 <div class="tclas-page-header">
 	<div class="container-tclas">
-		<?php
-		echo '<nav class="tclas-breadcrumb" aria-label="' . esc_attr__( 'Breadcrumb', 'tclas' ) . '">';
-		echo '<a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'Home', 'tclas' ) . '</a>';
-		echo '<span class="tclas-breadcrumb__sep" aria-hidden="true">›</span>';
-		echo '<a href="' . esc_url( tclas_magazine_url() ) . '">' . esc_html__( 'Newsletter', 'tclas' ) . '</a>';
-		echo '<span class="tclas-breadcrumb__sep" aria-hidden="true">›</span>';
-		echo '<span class="tclas-breadcrumb__current" aria-current="page">' . esc_html( $term_description ?: $term_name ) . '</span>';
-		echo '</nav>';
-		?>
+		<?php tclas_breadcrumb( $term_description ?: $term_name, false, [ tclas_magazine_crumb() ] ); ?>
 		<h1 class="tclas-page-header__title">
 			<span lang="lb"><?php echo esc_html( $term_name ); ?></span>
 			<?php if ( $term_description ) : ?>

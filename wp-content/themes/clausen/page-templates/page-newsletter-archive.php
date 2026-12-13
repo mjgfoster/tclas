@@ -87,7 +87,7 @@ $_byline = function( WP_Post $p ): string {
 
 <div class="tclas-page-header">
 	<div class="container-tclas">
-		<?php tclas_breadcrumb( __( 'Newsletter Archive', 'tclas' ) ); ?>
+		<?php tclas_breadcrumb( __( 'Newsletter Archive', 'tclas' ), false, [ tclas_magazine_crumb() ] ); ?>
 		<h1 class="tclas-page-header__title"><?php esc_html_e( 'Newsletter Archive', 'tclas' ); ?></h1>
 	</div>
 </div>

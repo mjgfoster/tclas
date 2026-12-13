@@ -117,7 +117,7 @@ get_header();
 
 <div class="tclas-page-header tclas-page-header--flag">
 	<div class="container-tclas">
-		<?php tclas_breadcrumb( $issue_label ); ?>
+		<?php tclas_breadcrumb( $issue_label, false, [ tclas_magazine_crumb() ] ); ?>
 		<h1 class="tclas-page-header__title tclas-issue-masthead">
 			<span class="tclas-issue-masthead__loon"><?php esc_html_e( 'The Loon', 'tclas' ); ?></span>
 			<span class="tclas-issue-masthead__amp"> &amp; </span>

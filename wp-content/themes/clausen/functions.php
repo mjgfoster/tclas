@@ -39,6 +39,7 @@ $tclas_modules = [
 	'inc/givewp-integration.php',
 	'inc/events-integration.php',
 	'inc/photo-captions.php',     // Gallery photos: full caption + credit fields, full-screen caption panel
+	'inc/image-focal-point.php',  // "Keep in view when cropped" field → object-position
 	'inc/event-waitlist.php',     // RSVP wait list: join when full, auto-email when a seat opens
 	'inc/member-hub.php',
 	'inc/national-day.php',
