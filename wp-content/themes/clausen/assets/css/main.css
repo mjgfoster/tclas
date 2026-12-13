@@ -6927,8 +6927,8 @@ button.tclas-nav__link {
   letter-spacing: 0;
 }
 /* Magazine event rows ([tclas_mag_event]): title across the top, then
-   photo | blurb | details on wide screens; stacked (photo, details, blurb)
-   on narrow ones. */
+   photo over blurb on the left (2/3), details on the right (1/3) on wide
+   screens; stacked (photo, details, blurb) on narrow ones. */
 .tclas-mag-event {
   margin: 0 0 2.5rem;
   padding-top: 2rem;
@@ -6949,7 +6949,7 @@ button.tclas-nav__link {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: var(--radius);
   margin: 0;
@@ -6992,17 +6992,22 @@ button.tclas-nav__link {
 }
 @media (min-width: 900px) {
   .tclas-mag-event__row {
-    grid-template-columns: 4fr 6fr 5fr;
-    gap: 1.75rem;
+    grid-template-columns: 2fr 1fr;
+    grid-template-areas:
+      "image details"
+      "blurb details";
+    grid-template-rows: auto 1fr;
+    column-gap: 2rem;
+    row-gap: 1.25rem;
     align-items: start;
   }
   .tclas-mag-event--no-image .tclas-mag-event__row {
-    grid-template-columns: 10fr 5fr;
+    grid-template-areas: "blurb details";
+    grid-template-rows: auto;
   }
-  .tclas-mag-event__details,
-  .tclas-mag-event__image {
-    order: 0;
-  }
+  .tclas-mag-event__image   { grid-area: image; }
+  .tclas-mag-event__blurb   { grid-area: blurb; }
+  .tclas-mag-event__details { grid-area: details; }
 }
 
 /* Magazine landing page: same flag header; the h1 takes its size from the
