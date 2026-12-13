@@ -331,8 +331,30 @@ add_filter( 'post_link', function ( string $url, WP_Post $post ): string {
 	if ( 'post' !== $post->post_type || ! $post->post_name ) { return $url; }
 	if ( in_array( $post->post_status, [ 'draft', 'pending', 'auto-draft' ], true ) ) { return $url; }
 	$num = tclas_issue_number( tclas_issue_for_post( $post ) );
-	return $num ? home_url( '/magazine/issue-' . $num . '/' . $post->post_name . '/' ) : $url;
+	if ( ! $num ) { return $url; }
+	// The welcome letter has no page of its own: it is printed on the issue page.
+	if ( tclas_is_issue_note( $post ) ) { return home_url( '/magazine/issue-' . $num . '/' ); }
+	return home_url( '/magazine/issue-' . $num . '/' . $post->post_name . '/' );
 }, 10, 2 );
+
+/**
+ * Is this post an issue's welcome letter (department Wëllkomm)? It lives on
+ * the issue page, so its permalink is the issue address, the canonical
+ * redirect below sends its old article address there, and it is left out of
+ * article lists (previous/next, search).
+ */
+function tclas_is_issue_note( $post ): bool {
+	$post = get_post( $post );
+	return $post && 'post' === $post->post_type && has_term( 'wellkomm', 'tclas_department', $post );
+}
+
+// Keep welcome letters out of site search; their text is on the issue page.
+add_action( 'pre_get_posts', function ( WP_Query $q ) {
+	if ( is_admin() || ! $q->is_main_query() || ! $q->is_search() ) { return; }
+	$tax   = (array) $q->get( 'tax_query' );
+	$tax[] = [ 'taxonomy' => 'tclas_department', 'field' => 'slug', 'terms' => [ 'wellkomm' ], 'operator' => 'NOT IN' ];
+	$q->set( 'tax_query', $tax );
+} );
 
 // /magazine/issue-{n}/ renders the issue table of contents.
 add_action( 'template_redirect', function () {

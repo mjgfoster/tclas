@@ -6948,6 +6948,8 @@ button.tclas-nav__link {
   flex-basis: 100%;
   margin: 0.25rem 0 0;
   font-size: clamp(1.1rem, 2.4vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: 0;
 }
 @media (max-width: 600px) {
   .tclas-page-header--flag .tclas-issue-masthead {

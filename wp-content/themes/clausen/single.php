@@ -123,6 +123,7 @@ while ( have_posts() ) :
 						'order'               => 'ASC',
 						'ignore_sticky_posts' => true,
 						'meta_query'          => [ [ 'key' => 'tclas_issue_date', 'value' => $issue_date ] ],
+						'tax_query'           => [ [ 'taxonomy' => 'tclas_department', 'field' => 'slug', 'terms' => [ 'wellkomm' ], 'operator' => 'NOT IN' ] ],
 					] );
 
 					$_current_idx = null;
