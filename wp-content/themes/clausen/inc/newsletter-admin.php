@@ -105,22 +105,25 @@ function tclas_nl_issues_page(): void {
 					<th style="width:90px"><?php esc_html_e( 'Published', 'tclas' ); ?></th>
 					<th style="width:90px"><?php esc_html_e( 'Drafts', 'tclas' ); ?></th>
 					<th style="width:80px"><?php esc_html_e( 'Cover', 'tclas' ); ?></th>
-					<th style="width:180px"><?php esc_html_e( 'Actions', 'tclas' ); ?></th>
+					<th style="width:40%"><?php esc_html_e( 'Actions', 'tclas' ); ?></th>
 				</tr>
 			</thead>
 			<tbody>
 				<?php foreach ( $rows as $row ) :
 					$label      = tclas_issue_label( $row->issue_date );
 
-					// Cover = a Main Story article that has a featured image
+					// Cover = the welcome letter's (Wëllkomm) featured image
 					$cover_ids  = get_posts( [
 						'post_type'      => 'post',
+						'post_status'    => [ 'publish', 'draft', 'pending', 'future' ],
 						'posts_per_page' => 1,
 						'fields'         => 'ids',
 						'no_found_rows'  => true,
 						'meta_query'     => [ [ 'key' => 'tclas_issue_date', 'value' => $row->issue_date ] ],
-						'tax_query'      => [ [ 'taxonomy' => 'tclas_department', 'field' => 'slug', 'terms' => 'main-story' ] ],
+						'tax_query'      => [ [ 'taxonomy' => 'tclas_department', 'field' => 'slug', 'terms' => 'wellkomm' ] ],
 					] );
+					$issue_term  = tclas_issue_by_month( $row->issue_date );
+					$unpublished = (int) $row->total - (int) $row->published;
 					$has_cover  = ! empty( $cover_ids ) && has_post_thumbnail( $cover_ids[0] );
 
 					$filter_url = admin_url( 'edit.php?post_type=post&tclas_issue_date=' . rawurlencode( $row->issue_date ) );
@@ -142,13 +145,19 @@ function tclas_nl_issues_page(): void {
 					</td>
 					<td style="font-size:1.2em;text-align:center;">
 						<?php echo $has_cover
-							? '<span style="color:#00a32a;" title="' . esc_attr__( 'Main Story with featured image found', 'tclas' ) . '">✓</span>'
-							: '<span style="color:#d63638;" title="' . esc_attr__( 'No Main Story with featured image', 'tclas' ) . '">✗</span>'; ?>
+							? '<span style="color:#00a32a;" title="' . esc_attr__( 'Welcome letter has a cover image', 'tclas' ) . '">✓</span>'
+							: '<span style="color:#d63638;" title="' . esc_attr__( 'No cover: give the welcome letter a featured image', 'tclas' ) . '">✗</span>'; ?>
 					</td>
 					<td>
 						<a href="<?php echo esc_url( $filter_url ); ?>"><?php esc_html_e( 'Edit articles', 'tclas' ); ?></a>
 						&nbsp;|&nbsp;
-						<a href="<?php echo esc_url( $view_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'View live', 'tclas' ); ?></a>
+						<a href="<?php echo esc_url( $view_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo $unpublished > 0 ? esc_html__( 'Preview', 'tclas' ) : esc_html__( 'View live', 'tclas' ); ?></a>
+						<?php if ( $unpublished > 0 && $issue_term ) : ?>
+						<p style="margin:.6em 0 0;">
+							<label for="tclas-preview-<?php echo (int) $issue_term->term_id; ?>"><?php esc_html_e( 'Preview link for the board (no login needed):', 'tclas' ); ?></label><br>
+							<input type="text" readonly class="large-text code" id="tclas-preview-<?php echo (int) $issue_term->term_id; ?>" value="<?php echo esc_attr( tclas_issue_preview_url( $issue_term ) ); ?>" onfocus="this.select();">
+						</p>
+						<?php endif; ?>
 					</td>
 				</tr>
 				<?php endforeach; ?>
@@ -156,7 +165,7 @@ function tclas_nl_issues_page(): void {
 		</table>
 
 		<p class="description" style="margin-top:1rem;">
-			<?php esc_html_e( 'To start a new issue: create a post and enter the new date (YYYY-MM) in the Issue Date field.', 'tclas' ); ?>
+			<?php esc_html_e( 'To start a new issue: add it under Manage issues, then choose it in the Magazine issue field on each article. Keep the articles as drafts until the issue goes out; the preview link above lets the board read it first.', 'tclas' ); ?>
 		</p>
 
 		<?php endif; ?>

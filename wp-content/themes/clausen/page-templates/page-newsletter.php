@@ -17,10 +17,13 @@ get_header();
 global $wpdb;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery
+// Only issues with published articles: an issue still in preview stays off this page.
 $_all_dates = $wpdb->get_col( $wpdb->prepare(
-	"SELECT DISTINCT meta_value FROM {$wpdb->postmeta}
-	 WHERE meta_key = %s AND meta_value != ''
-	 ORDER BY meta_value DESC
+	"SELECT DISTINCT pm.meta_value FROM {$wpdb->postmeta} pm
+	 INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+	 WHERE pm.meta_key = %s AND pm.meta_value != ''
+	   AND p.post_type = 'post' AND p.post_status = 'publish'
+	 ORDER BY pm.meta_value DESC
 	 LIMIT 5",
 	'tclas_issue_date'
 ) );

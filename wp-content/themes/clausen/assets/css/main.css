@@ -6926,6 +6926,20 @@ button.tclas-nav__link {
   font-weight: 700;
   letter-spacing: 0;
 }
+/* Preview of an unpublished issue: banner across the top. */
+.tclas-issue-preview-bar {
+  background: var(--c-ardoise-dk);
+  color: #fff;
+  text-align: center;
+  padding: 0.6rem 1.5rem;
+  font-family: var(--font-sans);
+}
+.tclas-issue-preview-bar strong {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-right: 0.4em;
+}
+
 /* Magazine event rows ([tclas_mag_event]): title across the top, then
    photo over blurb on the left (2/3), details on the right (1/3) on wide
    screens; stacked (photo, details, blurb) on narrow ones. */

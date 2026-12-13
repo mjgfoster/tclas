@@ -168,7 +168,7 @@ function tclas_issue_label( $month_or_term ): string {
 function tclas_issue_url( $month_or_term ): string {
 	$term = $month_or_term instanceof WP_Term ? $month_or_term : tclas_issue_by_month( (string) $month_or_term );
 	$num  = tclas_issue_number( $term );
-	return $num ? home_url( '/magazine/issue-' . $num . '/' ) : tclas_magazine_url();
+	return $num ? tclas_issue_preview_link( home_url( '/magazine/issue-' . $num . '/' ), $num ) : tclas_magazine_url();
 }
 
 function tclas_magazine_url(): string {
@@ -328,13 +328,12 @@ add_filter( 'query_vars', function ( array $vars ): array {
 
 // Articles in an issue live at /magazine/issue-{n}/{post-name}/.
 add_filter( 'post_link', function ( string $url, WP_Post $post ): string {
-	if ( 'post' !== $post->post_type || ! $post->post_name ) { return $url; }
-	if ( in_array( $post->post_status, [ 'draft', 'pending', 'auto-draft' ], true ) ) { return $url; }
+	if ( 'post' !== $post->post_type || ! $post->post_name || 'auto-draft' === $post->post_status ) { return $url; }
 	$num = tclas_issue_number( tclas_issue_for_post( $post ) );
 	if ( ! $num ) { return $url; }
 	// The welcome letter has no page of its own: it is printed on the issue page.
-	if ( tclas_is_issue_note( $post ) ) { return home_url( '/magazine/issue-' . $num . '/' ); }
-	return home_url( '/magazine/issue-' . $num . '/' . $post->post_name . '/' );
+	$path = tclas_is_issue_note( $post ) ? '' : $post->post_name . '/';
+	return tclas_issue_preview_link( home_url( '/magazine/issue-' . $num . '/' . $path ), $num );
 }, 10, 2 );
 
 /**
@@ -399,3 +398,136 @@ add_action( 'template_redirect', function () {
 function tclas_current_issue_month(): string {
 	return isset( $GLOBALS['tclas_current_issue'] ) ? tclas_issue_month( $GLOBALS['tclas_current_issue'] ) : '';
 }
+
+
+// ════════════════════════════════════════════════════════════════════════════
+//  Preview of an unpublished issue (for the board, before it goes out)
+// ════════════════════════════════════════════════════════════════════════════
+//
+// Build the issue's articles as drafts. Logged-in editors see the whole issue
+// at its real address; anyone else needs the issue's secret link,
+// /magazine/issue-{n}/?preview={key} (shown on Magazine → Issues). The key
+// rides along on every link inside the issue, the pages are kept out of
+// search engines and page caches, and a banner says it isn't published yet.
+// Publishing the articles makes the issue public; the link then just works.
+
+const TCLAS_ISSUE_PREVIEW_STATUSES = [ 'publish', 'draft', 'pending', 'future' ];
+
+/** The issue's preview key, created on first ask when $create is true. */
+function tclas_issue_preview_key( $term, bool $create = false ): string {
+	if ( ! $term instanceof WP_Term ) { return ''; }
+	$key = (string) get_term_meta( $term->term_id, 'tclas_issue_preview_key', true );
+	if ( '' === $key && $create ) {
+		$key = wp_generate_password( 24, false );
+		update_term_meta( $term->term_id, 'tclas_issue_preview_key', $key );
+	}
+	return $key;
+}
+
+/** The shareable preview link for an issue. */
+function tclas_issue_preview_url( $term ): string {
+	$num = tclas_issue_number( $term );
+	return $num ? add_query_arg( 'preview', tclas_issue_preview_key( $term, true ), home_url( '/magazine/issue-' . $num . '/' ) ) : '';
+}
+
+/** The issue being requested (/magazine/issue-{n}/…), or null. */
+function tclas_requested_issue(): ?WP_Term {
+	$num = (int) get_query_var( 'tclas_magazine_issue' );
+	return $num ? tclas_issue_by_number( $num ) : null;
+}
+
+/** Did this request bring the requested issue's preview key? */
+function tclas_issue_preview_by_key(): bool {
+	static $ok = null;
+	if ( null !== $ok ) { return $ok; }
+	if ( ! did_action( 'parse_request' ) ) { return false; } // too early to know; don't cache
+	$given = isset( $_GET['preview'] ) ? sanitize_text_field( wp_unslash( $_GET['preview'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+	$key   = tclas_issue_preview_key( tclas_requested_issue() );
+	return $ok = ( '' !== $given && '' !== $key && hash_equals( $key, $given ) );
+}
+
+/** May this request see the requested issue's unpublished articles? */
+function tclas_issue_preview_allowed(): bool {
+	return tclas_requested_issue() && ( current_user_can( 'edit_posts' ) || tclas_issue_preview_by_key() );
+}
+
+/** Post statuses to show for the requested issue. */
+function tclas_issue_post_statuses(): array {
+	return tclas_issue_preview_allowed() ? TCLAS_ISSUE_PREVIEW_STATUSES : [ 'publish' ];
+}
+
+/** Does the issue have articles that aren't published yet? */
+function tclas_issue_has_unpublished( $term ): bool {
+	if ( ! $term instanceof WP_Term ) { return false; }
+	return (bool) get_posts( [
+		'post_type' => 'post', 'post_status' => [ 'draft', 'pending', 'future' ], 'posts_per_page' => 1,
+		'fields' => 'ids', 'no_found_rows' => true,
+		'tax_query' => [ [ 'taxonomy' => TCLAS_ISSUE_TAX, 'terms' => $term->term_id ] ],
+	] );
+}
+
+/** Keep the preview key on links within the issue being previewed. */
+function tclas_issue_preview_link( string $url, int $num ): string {
+	if ( is_admin() || ! tclas_issue_preview_by_key() ) { return $url; }
+	$term = tclas_requested_issue();
+	if ( ! $term || tclas_issue_number( $term ) !== $num ) { return $url; }
+	return add_query_arg( 'preview', tclas_issue_preview_key( $term ), $url );
+}
+
+// Links typed into article text ("See the photos") need the key too.
+add_filter( 'the_content', function ( string $html ): string {
+	if ( ! tclas_issue_preview_by_key() ) { return $html; }
+	$term = tclas_requested_issue();
+	$num  = tclas_issue_number( $term );
+	if ( ! $num ) { return $html; }
+	$base = preg_quote( home_url( '/magazine/issue-' . $num . '/' ), '#' );
+	return preg_replace_callback(
+		'#href=(["\'])(' . $base . '[^"\'\#?]*)(?:\?[^"\'\#]*)?(\#[^"\']*)?\1#',
+		fn( $m ) => 'href=' . $m[1] . esc_url( tclas_issue_preview_link( $m[2], $num ) ) . ( $m[3] ?? '' ) . $m[1],
+		$html
+	);
+}, 30 );
+
+// Article pages: let previewers load the issue's unpublished articles.
+add_action( 'pre_get_posts', function ( WP_Query $q ) {
+	if ( is_admin() || ! $q->is_main_query() || ! $q->get( 'tclas_magazine_issue' ) || ! $q->get( 'name' ) ) { return; }
+	if ( tclas_issue_preview_allowed() ) {
+		$q->set( 'post_status', TCLAS_ISSUE_PREVIEW_STATUSES );
+	}
+} );
+
+// WordPress would bounce an unpublished article to ?p=…; ours has its address.
+add_filter( 'redirect_canonical', function ( $redirect ) {
+	return get_query_var( 'tclas_magazine_issue' ) && tclas_issue_preview_allowed() ? false : $redirect;
+} );
+
+/** Is this page showing an issue that isn't fully published? */
+function tclas_issue_previewing(): bool {
+	static $on = null;
+	if ( null === $on ) {
+		$on = tclas_issue_preview_allowed() && tclas_issue_has_unpublished( tclas_requested_issue() );
+	}
+	return $on;
+}
+
+// Preview pages: no search engines, no page caches.
+add_action( 'template_redirect', function () {
+	if ( ! tclas_issue_previewing() ) { return; }
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) { define( 'DONOTCACHEPAGE', true ); }
+	nocache_headers();
+	header( 'X-Robots-Tag: noindex, nofollow', true );
+}, 1 );
+add_filter( 'wp_robots', function ( array $robots ): array {
+	if ( tclas_issue_previewing() ) {
+		$robots['noindex']  = true;
+		$robots['nofollow'] = true;
+	}
+	return $robots;
+} );
+
+// The banner.
+add_action( 'wp_body_open', function () {
+	if ( ! tclas_issue_previewing() ) { return; }
+	echo '<div class="tclas-issue-preview-bar" role="note"><strong>' . esc_html__( 'Preview', 'tclas' ) . '</strong> ' . esc_html__( 'This issue isn’t published yet. Please don’t share this link.', 'tclas' ) . '</div>';
+} );
+

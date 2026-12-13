@@ -27,7 +27,7 @@ $issue_label = tclas_issue_label( $issue_date );
 // ── Query all posts for this issue, ordered by tclas_issue_order ─────────────
 $issue_posts = get_posts( [
 	'post_type'      => 'post',
-	'post_status'    => 'publish',
+	'post_status'    => tclas_issue_post_statuses(), // + drafts when previewing
 	'posts_per_page' => -1,
 	'meta_query'     => [ [ 'key' => 'tclas_issue_date', 'value' => $issue_date ] ],
 	'meta_key'       => 'tclas_issue_order',
@@ -35,7 +35,7 @@ $issue_posts = get_posts( [
 	'order'          => 'ASC',
 ] );
 
-// Serve 404 if the issue has no published posts
+// Serve 404 if the issue has no published posts (or none this visitor may preview)
 if ( empty( $issue_posts ) ) {
 	global $wp_query;
 	$wp_query->set_404();

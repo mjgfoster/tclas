@@ -123,7 +123,7 @@ while ( have_posts() ) :
 					$_all_issue = get_posts( [
 						'posts_per_page'      => -1,
 						'post_type'           => 'post',
-						'post_status'         => 'publish',
+						'post_status'         => tclas_issue_post_statuses(),
 						'orderby'             => 'meta_value_num',
 						'meta_key'            => 'tclas_issue_order',
 						'order'               => 'ASC',
