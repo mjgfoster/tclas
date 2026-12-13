@@ -7,8 +7,7 @@
  *  • "Issue" column on the Posts list screen (click-to-filter)
  *  • Filter dropdown on Posts list to scope articles to one issue
  *  • Sortable column by issue date
- *  • Datalist suggestions on the tclas_issue_date ACF text field
- *  • ACF validation enforcing YYYY-MM date format
+ *  • "Manage issues" link to the issue records (inc/magazine-issues.php)
  *
  * @package TCLAS
  */
@@ -42,7 +41,21 @@ function tclas_nl_register_admin_menu(): void {
 		'tclas-newsletter',
 		'tclas_nl_issues_page'
 	);
+
+	add_submenu_page(
+		'tclas-newsletter',
+		__( 'Manage issues', 'tclas' ),
+		__( 'Manage issues', 'tclas' ),
+		'manage_categories',
+		'edit-tags.php?taxonomy=tclas_issue&post_type=post'
+	);
 }
+
+// Keep the Newsletter menu highlighted on the Manage issues screen.
+add_filter( 'parent_file', function ( $parent ) {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	return ( $screen && 'tclas_issue' === $screen->taxonomy ) ? 'tclas-newsletter' : $parent;
+} );
 
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -80,7 +93,7 @@ function tclas_nl_issues_page(): void {
 
 		<?php if ( empty( $rows ) ) : ?>
 
-			<p><?php esc_html_e( 'No issues found. Create posts and set an Issue Date to get started.', 'tclas' ); ?></p>
+			<p><?php esc_html_e( 'No issues with articles yet. Add an issue under Manage issues, then choose it on each article.', 'tclas' ); ?></p>
 
 		<?php else : ?>
 
@@ -97,8 +110,7 @@ function tclas_nl_issues_page(): void {
 			</thead>
 			<tbody>
 				<?php foreach ( $rows as $row ) :
-					$dt         = DateTime::createFromFormat( 'Y-m', $row->issue_date );
-					$label      = $dt ? $dt->format( 'F Y' ) : $row->issue_date;
+					$label      = tclas_issue_label( $row->issue_date );
 
 					// Cover = a Main Story article that has a featured image
 					$cover_ids  = get_posts( [
@@ -112,7 +124,7 @@ function tclas_nl_issues_page(): void {
 					$has_cover  = ! empty( $cover_ids ) && has_post_thumbnail( $cover_ids[0] );
 
 					$filter_url = admin_url( 'edit.php?post_type=post&tclas_issue_date=' . rawurlencode( $row->issue_date ) );
-					$view_url   = home_url( '/newsletter/issue/' . rawurlencode( $row->issue_date ) . '/' );
+					$view_url   = tclas_issue_url( $row->issue_date );
 				?>
 				<tr>
 					<td>
@@ -181,8 +193,7 @@ function tclas_nl_render_issue_column( string $col, int $post_id ): void {
 		return;
 	}
 
-	$dt    = DateTime::createFromFormat( 'Y-m', $date );
-	$label = $dt ? $dt->format( 'M Y' ) : $date;
+	$label = tclas_issue_label( $date );
 	$url   = admin_url( 'edit.php?post_type=post&tclas_issue_date=' . rawurlencode( $date ) );
 
 	echo '<a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>';
@@ -253,68 +264,4 @@ function tclas_nl_filter_and_sort_posts( WP_Query $q ): void {
 		$q->set( 'meta_key', 'tclas_issue_date' );
 		$q->set( 'orderby', 'meta_value' );
 	}
-}
-
-
-// ════════════════════════════════════════════════════════════════════════════
-//  ACF helpers
-// ════════════════════════════════════════════════════════════════════════════
-
-/**
- * Inject a <datalist> for tclas_issue_date on the post edit screen so the
- * browser autocompletes existing issue dates while still allowing free input.
- */
-add_action( 'admin_footer-post.php',     'tclas_nl_acf_datalist' );
-add_action( 'admin_footer-post-new.php', 'tclas_nl_acf_datalist' );
-
-function tclas_nl_acf_datalist(): void {
-	global $wpdb;
-	// phpcs:disable WordPress.DB.DirectDatabaseQuery
-	$dates = $wpdb->get_col( $wpdb->prepare(
-		"SELECT DISTINCT meta_value FROM {$wpdb->postmeta}
-		 WHERE meta_key = %s AND meta_value != ''
-		 ORDER BY meta_value DESC
-		 LIMIT 20",
-		'tclas_issue_date'
-	) );
-	// phpcs:enable
-
-	if ( empty( $dates ) ) { return; }
-	?>
-	<datalist id="tclas-issue-datalist">
-		<?php foreach ( $dates as $d ) : ?>
-		<option value="<?php echo esc_attr( $d ); ?>">
-		<?php endforeach; ?>
-	</datalist>
-	<script>
-	(function () {
-		function attach() {
-			var input = document.querySelector(
-				'input[data-key="field_tclas_issue_date"], input[name="acf[field_tclas_issue_date]"]'
-			);
-			if ( ! input || input.list ) { return; }
-			input.setAttribute( 'list', 'tclas-issue-datalist' );
-			input.setAttribute( 'placeholder', 'YYYY-MM' );
-		}
-		// ACF renders fields asynchronously; give it a moment.
-		if ( document.readyState === 'loading' ) {
-			document.addEventListener( 'DOMContentLoaded', function () { setTimeout( attach, 400 ); } );
-		} else {
-			setTimeout( attach, 400 );
-		}
-	})();
-	</script>
-	<?php
-}
-
-/**
- * Validate YYYY-MM format for the issue date field.
- */
-add_filter( 'acf/validate_value/key=field_tclas_issue_date', 'tclas_nl_validate_issue_date', 10, 2 );
-
-function tclas_nl_validate_issue_date( $valid, $value ) {
-	if ( $value && ! preg_match( '/^\d{4}-\d{2}$/', (string) $value ) ) {
-		return __( 'Issue date must be in YYYY-MM format (e.g. 2025-03).', 'tclas' );
-	}
-	return $valid;
 }

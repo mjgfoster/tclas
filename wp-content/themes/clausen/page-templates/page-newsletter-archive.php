@@ -127,16 +127,8 @@ $_byline = function( WP_Post $p ): string {
 		<div class="tclas-tab-panel" id="archive-by-issue" role="tabpanel" aria-labelledby="tab-by-issue">
 
 			<?php foreach ( $issues as $issue_date => $issue_articles ) :
-				$dt    = DateTime::createFromFormat( 'Y-m', $issue_date );
-				$label = $dt ? $dt->format( 'F Y' ) : esc_html( $issue_date );
-
-				// Check for custom issue title
-				foreach ( $issue_articles as $a ) {
-					$_ct = get_post_meta( $a['post']->ID, 'tclas_issue_title', true );
-					if ( $_ct ) { $label = $_ct; break; }
-				}
-
-				$issue_url = home_url( '/newsletter/issue/' . $issue_date . '/' );
+				$label     = tclas_issue_label( $issue_date );
+				$issue_url = tclas_issue_url( $issue_date );
 			?>
 			<div class="tclas-archive-issue">
 				<header class="tclas-archive-issue__header">

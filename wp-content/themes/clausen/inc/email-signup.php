@@ -3,7 +3,7 @@
  * Public email-list signup with native double opt-in
  *
  * Lives at /email-list/ via the [tclas_email_signup] shortcode. NOTE this is the
- * general "hear from us" list — /newsletter/ is reserved for The Loon & the Lion.
+ * general "hear from us" list — /magazine/ is The Loon & the Lion.
  *
  * Why we roll our own double opt-in instead of using Brevo's:
  * Brevo's DOI endpoint requires a template flagged as double opt-in, and those can

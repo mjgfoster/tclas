@@ -50,7 +50,7 @@ function tclas_register_taxonomies(): void {
 	// Newsletter department + topic (unified: structural layout + public browsing)
 	// `main-story` slug is reserved — detected by templates to select the cover image.
 	// All other terms are bilingual (Luxembourgish name, English description) and
-	// browseable at /newsletter/topic/{slug}/.
+	// browseable at /magazine/topic/{slug}/.
 	register_taxonomy( 'tclas_department', [ 'post' ], [
 		'labels' => [
 			'name'          => __( 'Newsletter topics', 'tclas' ),
@@ -66,7 +66,7 @@ function tclas_register_taxonomies(): void {
 		'show_ui'           => true,
 		'show_in_rest'      => true,
 		'show_admin_column' => true,
-		'rewrite'           => [ 'slug' => 'newsletter/topic', 'with_front' => false ],
+		'rewrite'           => [ 'slug' => 'magazine/topic', 'with_front' => false ],
 	] );
 }
 add_action( 'init', 'tclas_register_taxonomies' );

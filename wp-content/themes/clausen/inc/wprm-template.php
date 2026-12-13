@@ -200,11 +200,7 @@ add_filter( 'wprm_print_output', function ( $output ) {
 		$source     = get_permalink( $parent_id );
 		$issue_date = get_post_meta( $parent_id, 'tclas_issue_date', true );
 		if ( $issue_date ) {
-			$issue = get_post_meta( $parent_id, 'tclas_issue_title', true );
-			if ( ! $issue ) {
-				$ts    = strtotime( $issue_date . '-01' );
-				$issue = $ts ? date_i18n( 'F Y', $ts ) : $issue_date;
-			}
+			$issue = tclas_issue_label( $issue_date );
 		}
 	}
 

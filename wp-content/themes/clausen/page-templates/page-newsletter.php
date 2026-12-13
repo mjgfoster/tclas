@@ -33,8 +33,7 @@ $issue_label = '';
 $issue_posts = [];
 
 if ( $issue_date ) {
-	$_dt         = DateTime::createFromFormat( 'Y-m', $issue_date );
-	$issue_label = $_dt ? $_dt->format( 'F Y' ) : $issue_date;
+	$issue_label = tclas_issue_label( $issue_date );
 
 	$issue_posts = get_posts( [
 		'post_type'      => 'post',
@@ -45,12 +44,6 @@ if ( $issue_date ) {
 		'orderby'        => 'meta_value_num',
 		'order'          => 'ASC',
 	] );
-
-	// Custom issue title
-	foreach ( $issue_posts as $_tp ) {
-		$_ct = get_post_meta( $_tp->ID, 'tclas_issue_title', true );
-		if ( $_ct ) { $issue_label = $_ct; break; }
-	}
 }
 
 // Separate welcome letter from TOC articles
@@ -70,7 +63,7 @@ $welcome_cover_id = $welcome_post ? get_post_thumbnail_id( $welcome_post->ID ) :
 
 // Issue page URL
 $issue_page_url = $issue_date
-	? home_url( '/newsletter/issue/' . rawurlencode( $issue_date ) . '/' )
+	? tclas_issue_url( $issue_date )
 	: '';
 
 // Archive page URL
@@ -344,8 +337,7 @@ $dept_icon_svgs = [
 		</h2>
 
 		<?php foreach ( $prev_dates as $_prev_date ) :
-			$_prev_dt    = DateTime::createFromFormat( 'Y-m', $_prev_date );
-			$_prev_label = $_prev_dt ? $_prev_dt->format( 'F Y' ) : $_prev_date;
+			$_prev_label = tclas_issue_label( $_prev_date );
 			$_prev_posts = get_posts( [
 				'post_type'      => 'post',
 				'post_status'    => 'publish',
@@ -358,13 +350,7 @@ $dept_icon_svgs = [
 
 			if ( empty( $_prev_posts ) ) { continue; }
 
-			// Custom issue title
-			foreach ( $_prev_posts as $_pp ) {
-				$_ct = get_post_meta( $_pp->ID, 'tclas_issue_title', true );
-				if ( $_ct ) { $_prev_label = $_ct; break; }
-			}
-
-			$_prev_url = home_url( '/newsletter/issue/' . rawurlencode( $_prev_date ) . '/' );
+			$_prev_url = tclas_issue_url( $_prev_date );
 		?>
 		<div class="tclas-archive-issue">
 			<header class="tclas-archive-issue__header">

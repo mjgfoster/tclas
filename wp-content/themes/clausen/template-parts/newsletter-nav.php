@@ -22,7 +22,7 @@ if ( is_page_template( 'page-templates/page-newsletter.php' ) ) {
 	$nl_section = 'current';
 } elseif ( is_page_template( 'page-templates/page-newsletter-archive.php' ) ) {
 	$nl_section = 'archives';
-} elseif ( get_query_var( 'tclas_newsletter_issue' ) ) {
+} elseif ( tclas_current_issue_month() ) {
 	$nl_section = 'archives'; // single issue → highlight "Previous Issues"
 } elseif ( is_tax( 'tclas_department' ) ) {
 	$nl_section    = 'topic';
@@ -60,7 +60,7 @@ if ( $nl_section === 'topic' ) {
 }
 
 // ── Base URL for newsletter home ─────────────────────────────────────────────
-$nl_home_url = home_url( '/newsletter/' );
+$nl_home_url = tclas_magazine_url();
 ?>
 
 <nav class="newsletter-nav" aria-label="<?php esc_attr_e( 'Newsletter navigation', 'tclas' ); ?>">

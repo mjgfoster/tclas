@@ -66,7 +66,7 @@ $tclas_modules = [
 	'inc/redirects.php',          // 301s: /quiz/, /directory/, /profile/, /member-hub/ancestral-map/
 	// ── Newsletter admin + routing ────────────────────────────────────────
 	'inc/newsletter-admin.php',   // Issues dashboard, Posts list column/filter, ACF helpers
-	'inc/newsletter-rewrite.php', // /newsletter/issue/{YYYY-MM}/ virtual URL
+	'inc/magazine-issues.php',    // Issue records + /magazine/issue-{n}/ routing
 	'inc/newsletter-submissions.php', // Member story submission queue + admin meta boxes
 	// ── Member messaging ─────────────────────────────────────────────────
 	'inc/messaging.php',              // Member-to-member messaging: DB table, CRUD, AJAX, email

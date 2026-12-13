@@ -621,7 +621,7 @@ function tclas_get_fresh_content( int $limit = 5 ): array {
 		if ( isset( $seen_issues[ $issue_date ] ) ) { continue; }
 		$seen_issues[ $issue_date ] = true;
 
-		$issue_url = home_url( '/newsletter/issue/' . $issue_date . '/' );
+		$issue_url = tclas_issue_url( $issue_date );
 		$fallback[] = [
 			'type'      => 'newsletter',
 			'title'     => get_the_title( $np ),

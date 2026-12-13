@@ -31,12 +31,8 @@ while ( have_posts() ) :
 
 	// ── Newsletter issue ────────────────────────────────────────────────────
 	$issue_date  = get_post_meta( get_the_ID(), 'tclas_issue_date', true );
-	$issue_title = get_post_meta( get_the_ID(), 'tclas_issue_title', true );
-	$issue_link  = $issue_date ? home_url( '/newsletter/issue/' . $issue_date . '/' ) : '';
-	if ( ! $issue_title && $issue_date ) {
-		$ts          = strtotime( $issue_date . '-01' );
-		$issue_title = $ts ? date_i18n( 'F Y', $ts ) : $issue_date;
-	}
+	$issue_title = $issue_date ? tclas_issue_label( $issue_date ) : '';
+	$issue_link  = $issue_date ? tclas_issue_url( $issue_date ) : '';
 
 	$is_newsletter  = ! empty( $issue_date );
 	$hide_byline    = get_post_meta( get_the_ID(), 'tclas_hide_byline', true );

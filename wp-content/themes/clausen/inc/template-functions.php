@@ -404,7 +404,7 @@ function tclas_is_newsletter_page(): bool {
 	if ( is_page_template( 'page-templates/page-newsletter-archive.php' ) ) {
 		return true;
 	}
-	if ( get_query_var( 'tclas_newsletter_issue' ) ) {
+	if ( tclas_current_issue_month() ) {
 		return true;
 	}
 	if ( is_tax( 'tclas_department' ) ) {

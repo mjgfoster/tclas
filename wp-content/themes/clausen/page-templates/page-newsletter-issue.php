@@ -8,21 +8,20 @@
  *  2. Feature — the next two articles, two-column, image, 30-word teaser
  *  3. Grid    — remaining articles, two-column text-only compact cards
  *
- * Loaded via template_redirect when /newsletter/issue/{YYYY-MM}/ is requested.
+ * Loaded via template_redirect when /magazine/issue-{n}/ is requested.
  *
  * @package TCLAS
  */
 
-$issue_date = get_query_var( 'tclas_newsletter_issue' );
+$issue_date = tclas_current_issue_month();
 
-// Redirect malformed slugs back to the newsletter homepage
-if ( ! $issue_date || ! preg_match( '/^\d{4}-\d{2}$/', $issue_date ) ) {
-	wp_safe_redirect( home_url( '/newsletter/' ), 301 );
+// Only reachable through /magazine/issue-{n}/ (inc/magazine-issues.php).
+if ( ! $issue_date ) {
+	wp_safe_redirect( tclas_magazine_url() );
 	exit;
 }
 
-$dt          = DateTime::createFromFormat( 'Y-m', $issue_date );
-$issue_label = $dt ? $dt->format( 'F Y' ) : $issue_date;
+$issue_label = tclas_issue_label( $issue_date );
 
 
 // ── Query all posts for this issue, ordered by tclas_issue_order ─────────────
@@ -35,12 +34,6 @@ $issue_posts = get_posts( [
 	'orderby'        => 'meta_value_num',
 	'order'          => 'ASC',
 ] );
-
-// Use custom issue title if any article in this issue defines one
-foreach ( $issue_posts as $_tp ) {
-	$_ct = get_post_meta( $_tp->ID, 'tclas_issue_title', true );
-	if ( $_ct ) { $issue_label = $_ct; break; }
-}
 
 // Serve 404 if the issue has no published posts
 if ( empty( $issue_posts ) ) {
@@ -62,7 +55,7 @@ $_archive_ids = get_posts( [
 	'fields'         => 'ids',
 	'no_found_rows'  => true,
 ] );
-$archive_url = $_archive_ids ? get_permalink( $_archive_ids[0] ) : home_url( '/newsletter/' );
+$archive_url = $_archive_ids ? get_permalink( $_archive_ids[0] ) : tclas_magazine_url();
 
 // ── Separate welcome letter from TOC articles ─────────────────────────────────
 $welcome_post = null;

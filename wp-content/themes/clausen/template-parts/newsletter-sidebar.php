@@ -13,7 +13,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-$newsletter_home = home_url( '/newsletter/' );
+$newsletter_home = tclas_magazine_url();
 $search_action   = home_url( '/' );
 
 // Determine current section for active state

@@ -294,7 +294,7 @@ $logout_url  = wp_logout_url( home_url() );
 
 			<?php if ( $hub_newsletter ) :
 				$issue_date = get_post_meta( $hub_newsletter->ID, 'tclas_issue_date', true );
-				$issue_url  = $issue_date ? home_url( '/newsletter/issue/' . $issue_date . '/' ) : get_permalink( $hub_newsletter->ID );
+				$issue_url  = $issue_date ? tclas_issue_url( $issue_date ) : get_permalink( $hub_newsletter->ID );
 				$excerpt    = get_the_excerpt( $hub_newsletter );
 				?>
 				<?php if ( ! empty( $hub_events ) ) : ?>
