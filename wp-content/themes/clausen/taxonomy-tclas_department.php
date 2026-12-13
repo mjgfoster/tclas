@@ -37,9 +37,7 @@ $_byline = function( WP_Post $p ): string {
 };
 
 $_excerpt = function( WP_Post $p, int $words = 25 ): string {
-	return has_excerpt( $p->ID )
-		? wp_trim_words( get_the_excerpt( $p ), $words, '&hellip;' )
-		: wp_trim_words( $p->post_content, $words, '&hellip;' );
+	return tclas_article_summary( $p, $words );
 };
 ?>
 

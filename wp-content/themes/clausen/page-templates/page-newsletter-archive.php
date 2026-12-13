@@ -62,9 +62,7 @@ uasort( $by_topic, fn( $a, $b ) => strcmp( $a['term']->description, $b['term']->
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 $_excerpt = function( WP_Post $p, int $words = 20 ): string {
-	return has_excerpt( $p->ID )
-		? wp_trim_words( get_the_excerpt( $p ), $words, '&hellip;' )
-		: wp_trim_words( $p->post_content, $words, '&hellip;' );
+	return tclas_article_summary( $p, $words );
 };
 
 $_dept_label = function( WP_Post $p ): array {

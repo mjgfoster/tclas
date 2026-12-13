@@ -175,6 +175,22 @@ function tclas_magazine_url(): string {
 	return home_url( '/magazine/' );
 }
 
+/**
+ * Plain-text summary of an article for cards and tables of contents: its
+ * excerpt if it has one, else its opening words. Shortcode tags are dropped
+ * but the words inside them kept ([ltz]Moien[/ltz] → Moien), so building
+ * blocks like [tclas_mag_event] never show up as code.
+ */
+function tclas_article_summary( WP_Post $p, int $words = 30 ): string {
+	if ( has_excerpt( $p->ID ) ) {
+		return wp_trim_words( get_the_excerpt( $p ), $words, '&hellip;' );
+	}
+	$text = preg_replace( '/<!--.*?-->/s', '', $p->post_content ); // block markers
+	$text = preg_replace( '#<h[1-6][^>]*>.*?</h[1-6]>#is', ' ', $text ); // headings aren't summary
+	$text = preg_replace_callback( '/' . get_shortcode_regex() . '/s', static fn( $m ) => '[' === $m[1] ? substr( $m[0], 1, -1 ) : $m[5], $text );
+	return wp_trim_words( $text, $words, '&hellip;' );
+}
+
 /** Breadcrumb step for the magazine landing page ("The Loon & The Lion"). */
 function tclas_magazine_crumb(): array {
 	$page = get_page_by_path( 'magazine' );

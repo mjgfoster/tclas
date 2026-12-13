@@ -82,9 +82,7 @@ $archive_url = $_archive_ids ? get_permalink( $_archive_ids[0] ) : '';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 $_excerpt = function( WP_Post $p, int $words = 30 ): string {
-	return has_excerpt( $p->ID )
-		? wp_trim_words( get_the_excerpt( $p ), $words, '&hellip;' )
-		: wp_trim_words( $p->post_content, $words, '&hellip;' );
+	return tclas_article_summary( $p, $words );
 };
 
 $_dept = function( WP_Post $p ): array {

@@ -76,9 +76,7 @@ foreach ( $issue_posts as $_p ) {
  * Returns a trimmed excerpt: manual excerpt first, then content fallback.
  */
 $_excerpt = function( WP_Post $p, int $words ): string {
-	return has_excerpt( $p->ID )
-		? wp_trim_words( get_the_excerpt( $p ), $words, '&hellip;' )
-		: wp_trim_words( $p->post_content, $words, '&hellip;' );
+	return tclas_article_summary( $p, $words );
 };
 
 /**
