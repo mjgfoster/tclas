@@ -34,6 +34,8 @@ if [[ ! -f "$CONF" ]]; then
 fi
 # shellcheck source=/dev/null
 source "$CONF"
+# Point at a SiteGround staging copy for a rehearsal: TCLAS_REMOTE_PATH=www/<staging>/public_html
+REMOTE_PATH="${TCLAS_REMOTE_PATH:-${REMOTE_PATH:-}}"
 : "${REMOTE:?deploy.conf must set REMOTE (ssh host alias)}"
 : "${REMOTE_PATH:?deploy.conf must set REMOTE_PATH (WP root on the server)}"
 

@@ -37,6 +37,7 @@ else
 	[[ -f "$CONF" ]] || { echo "ERROR: $CONF not found (see bin/deploy.conf.example)." >&2; exit 1; }
 	# shellcheck source=/dev/null
 	source "$CONF"
+	REMOTE_PATH="${TCLAS_REMOTE_PATH:-${REMOTE_PATH:-}}" # staging rehearsal override
 	: "${REMOTE:?}" "${REMOTE_PATH:?}"
 	REMOTE_TMP=".migration-$(basename "$FILE")"
 	echo "== Running $(basename "$FILE") against PROD ($REMOTE)"
