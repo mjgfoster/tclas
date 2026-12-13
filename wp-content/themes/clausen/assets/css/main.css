@@ -6926,6 +6926,85 @@ button.tclas-nav__link {
   font-weight: 700;
   letter-spacing: 0;
 }
+/* Magazine event rows ([tclas_mag_event]): title across the top, then
+   photo | blurb | details on wide screens; stacked (photo, details, blurb)
+   on narrow ones. */
+.tclas-mag-event {
+  margin: 0 0 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--c-border);
+}
+.tclas-mag-event:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.entry-content .tclas-mag-event__title {
+  margin: 0 0 1.25rem;
+}
+.tclas-mag-event__row {
+  display: grid;
+  gap: 1.25rem;
+}
+.tclas-mag-event__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius);
+  margin: 0;
+}
+.tclas-mag-event__blurb > :first-child { margin-top: 0; }
+.tclas-mag-event__blurb > :last-child { margin-bottom: 0; }
+.tclas-mag-event__details {
+  order: -1;
+}
+.tclas-mag-event__image {
+  order: -2;
+}
+.entry-content .tclas-mag-event__meta {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  color: var(--c-ardoise);
+  line-height: 1.35;
+}
+.entry-content .tclas-mag-event__meta li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+}
+.entry-content .tclas-mag-event__btn,
+.entry-content .tclas-mag-event__btn:hover {
+  color: #fff;
+  text-decoration: none;
+}
+.tclas-mag-event__meta svg {
+  flex-shrink: 0;
+  margin-top: 0.15em;
+  color: var(--c-crimson);
+}
+@media (min-width: 900px) {
+  .tclas-mag-event__row {
+    grid-template-columns: 4fr 6fr 5fr;
+    gap: 1.75rem;
+    align-items: start;
+  }
+  .tclas-mag-event--no-image .tclas-mag-event__row {
+    grid-template-columns: 10fr 5fr;
+  }
+  .tclas-mag-event__details,
+  .tclas-mag-event__image {
+    order: 0;
+  }
+}
+
 /* Magazine landing page: same flag header; the h1 takes its size from the
    masthead box, and the tagline sits where the issue date does. */
 .tclas-issue-masthead--landing > h1 {

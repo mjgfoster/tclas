@@ -68,6 +68,7 @@ $tclas_modules = [
 	// ── Newsletter admin + routing ────────────────────────────────────────
 	'inc/newsletter-admin.php',   // Issues dashboard, Posts list column/filter, ACF helpers
 	'inc/magazine-issues.php',    // Issue records + /magazine/issue-{n}/ routing
+	'inc/magazine-events.php',    // [tclas_mag_event] event rows in magazine articles
 	'inc/newsletter-submissions.php', // Member story submission queue + admin meta boxes
 	// ── Member messaging ─────────────────────────────────────────────────
 	'inc/messaging.php',              // Member-to-member messaging: DB table, CRUD, AJAX, email
