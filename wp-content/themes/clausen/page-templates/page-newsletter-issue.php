@@ -122,7 +122,7 @@ $_byline = function( WP_Post $p ): string {
 get_header();
 ?>
 
-<div class="tclas-page-header">
+<div class="tclas-page-header tclas-page-header--flag">
 	<div class="container-tclas">
 		<?php tclas_breadcrumb( $issue_label ); ?>
 		<h1 class="tclas-page-header__title tclas-issue-masthead">

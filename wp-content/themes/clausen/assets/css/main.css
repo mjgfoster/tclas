@@ -6927,6 +6927,37 @@ button.tclas-nav__link {
   line-height: 1.15;
 }
 
+/* Flag masthead: loon (left) and lion (right) flank the centered title;
+   date on its own line. Flags drop out below 600px. */
+.tclas-page-header--flag .tclas-issue-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 0.25em;
+  text-align: center;
+  min-height: clamp(7rem, 17vw, 12rem);
+  margin: 0.5rem 0 1.5rem;
+  padding: 0 clamp(4.5rem, 19vw, 16rem);
+  background-image: url('../images/nl-flag-loon.webp'), url('../images/nl-flag-lion.webp');
+  background-position: left center, right center;
+  background-size: auto 100%, auto 100%;
+  background-repeat: no-repeat;
+}
+.tclas-page-header--flag .tclas-issue-masthead__date {
+  flex-basis: 100%;
+  margin: 0.25rem 0 0;
+  font-size: clamp(1.1rem, 2.4vw, 1.6rem);
+}
+@media (max-width: 600px) {
+  .tclas-page-header--flag .tclas-issue-masthead {
+    min-height: 0;
+    padding: 0;
+    background-image: none;
+    font-size: clamp(1.6rem, 7.5vw, 2.2rem);
+  }
+}
+
 .tclas-issue-body {
   display: grid;
   grid-template-columns: 260px 1fr;
