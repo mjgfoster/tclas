@@ -10,9 +10,11 @@
  * Calendar record, so the magazine can't drift from the event page. The
  * photo and blurb are the magazine's own.
  *
- * If the event isn't on the calendar yet, the row still renders from
- * fallback attributes — title, date (YYYY-MM-DD), time, place — without
- * the button.
+ * The "Details" button links to the event page until the event is over,
+ * then drops off. If the event isn't on the calendar (not yet, or deleted
+ * later), the row renders from fallback attributes — title, date
+ * (YYYY-MM-DD), time, place — without the button. The import script writes
+ * those fallbacks for every row, so a row never loses its details.
  *
  * @package clausen
  */
@@ -50,10 +52,8 @@ function tclas_mag_event_shortcode( $atts, $content = '' ): string {
 		$time     = tribe_event_is_all_day( $id ) ? '' : $start . ( $end && $end !== $start ? '–' . $end : '' );
 		$hidden   = function_exists( 'tclas_event_location_hidden' ) && tclas_event_location_hidden( $id );
 		$place    = $hidden ? __( 'Location shared with RSVPs', 'tclas' ) : tribe_get_venue( $id );
-		$reg_url  = get_post_meta( $id, '_tclas_registration_url', true );
-		$external = $reg_url && ! $hidden;
-		$link     = $external ? $reg_url : get_permalink( $id );
-		$label    = $external && function_exists( 'tclas_registration_label' ) ? tclas_registration_label( $id ) : __( 'Details and RSVP', 'tclas' );
+		// The button goes once the event is over; the row itself stays.
+		$link     = tribe_is_past_event( $event ) ? '' : get_permalink( $id );
 		$image_id = (int) $a['image'] ?: (int) get_post_thumbnail_id( $id );
 	} else {
 		$title    = $a['title'];
@@ -62,8 +62,6 @@ function tclas_mag_event_shortcode( $atts, $content = '' ): string {
 		$time     = $a['time'];
 		$place    = $a['place'];
 		$link     = '';
-		$external = false;
-		$label    = '';
 		$image_id = (int) $a['image'];
 	}
 
@@ -101,7 +99,7 @@ function tclas_mag_event_shortcode( $atts, $content = '' ): string {
 				</ul>
 				<?php endif; ?>
 				<?php if ( $link ) : ?>
-				<a class="btn btn-primary btn-sm tclas-mag-event__btn" href="<?php echo esc_url( $link ); ?>"<?php echo $external ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>><?php echo esc_html( $label ); ?></a>
+				<a class="btn btn-primary btn-sm tclas-mag-event__btn" href="<?php echo esc_url( $link ); ?>"><?php esc_html_e( 'Details', 'tclas' ); ?><span class="sr-only"><?php echo esc_html( ": " . $title ); ?></span></a>
 				<?php endif; ?>
 			</div>
 		</div>
