@@ -40,6 +40,7 @@ while ( have_posts() ) :
 
 	$is_newsletter  = ! empty( $issue_date );
 	$hide_byline    = get_post_meta( get_the_ID(), 'tclas_hide_byline', true );
+	$show_thumb     = has_post_thumbnail() && ! get_post_meta( get_the_ID(), 'tclas_hide_featured_image', true );
 	$custom_byline  = get_post_meta( get_the_ID(), 'tclas_byline', true );
 	$author_name    = $custom_byline ? $custom_byline : get_the_author();
 	$is_members_only = (bool) get_post_meta( get_the_ID(), '_tclas_members_only', true );
@@ -85,7 +86,7 @@ while ( have_posts() ) :
 				</header>
 
 				<!-- Featured image (if set) -->
-				<?php if ( has_post_thumbnail() ) : ?>
+				<?php if ( $show_thumb ) : ?>
 				<figure class="tclas-article-body__image">
 					<?php the_post_thumbnail( 'large', [ 'alt' => esc_attr( get_the_title() ) ] ); ?>
 					<?php if ( $caption ) : ?>
@@ -239,7 +240,7 @@ while ( have_posts() ) :
 	</div>
 </article>
 
-<?php if ( has_post_thumbnail() ) : ?>
+<?php if ( $show_thumb ) : ?>
 <figure class="tclas-article-hero-image">
 	<?php the_post_thumbnail( 'full', [ 'alt' => esc_attr( get_the_title() ) ] ); ?>
 	<?php if ( $caption ) : ?>

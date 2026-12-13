@@ -1,0 +1,172 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Recipe print page (WP Recipe Maker /wprm_print/…)
+   Cookbook-card layout: TCLAS logo, recipe, source line. No photo.
+   Loaded only on the print page via inc/wprm-template.php.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --p-ardoise: #2B6282;
+  --p-crimson: #8B3A3A;
+  --p-ink: #2D3436;
+  --p-muted: #5f6b6d;
+  --p-rule: #cfd6d8;
+  --p-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --p-serif: 'Ancizar Serif', Georgia, 'Times New Roman', serif;
+}
+
+body.wprm-print {
+  background: #fff;
+  color: var(--p-ink);
+  font-family: var(--p-serif);
+}
+
+#wprm-print-content {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 3rem;
+}
+
+/* ── Header: logo + issue line ─────────────────────────────────────────── */
+.tclas-print__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid var(--p-ardoise);
+}
+.tclas-print__logo {
+  display: block;
+  width: 11rem;
+  height: auto;
+}
+.tclas-print__issue {
+  font-family: var(--p-sans);
+  font-size: 0.95rem;
+  color: var(--p-muted);
+  text-align: right;
+  margin: 0;
+}
+.tclas-print__issue em {
+  font-family: var(--p-serif);
+  color: var(--p-ink);
+}
+
+/* ── Recipe ────────────────────────────────────────────────────────────── */
+.tclas-recipe { margin: 0; }
+.tclas-recipe__image,
+.tclas-recipe__step-image,
+.tclas-recipe__print { display: none !important; }
+
+.tclas-recipe__title {
+  font-family: var(--p-sans);
+  font-size: 1.9rem;
+  line-height: 1.2;
+  color: var(--p-ardoise);
+  margin: 0 0 0.5rem;
+}
+.tclas-recipe__summary {
+  font-style: italic;
+  margin: 0 0 1rem;
+}
+.tclas-recipe__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin: 0 0 1.25rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--p-rule);
+  border-bottom: 1px solid var(--p-rule);
+}
+.tclas-recipe__meta-item { display: flex; flex-direction: column; }
+.tclas-recipe__meta-item dt {
+  font-family: var(--p-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--p-muted);
+}
+.tclas-recipe__meta-item dd {
+  font-family: var(--p-sans);
+  font-size: 1rem;
+  margin: 0;
+}
+.tclas-recipe__section { margin: 0 0 1.25rem; }
+.tclas-recipe__section-title {
+  font-family: var(--p-sans);
+  font-size: 1.2rem;
+  color: var(--p-ardoise);
+  margin: 0 0 0.5rem;
+  break-after: avoid;
+}
+.tclas-recipe__group-title {
+  font-family: var(--p-sans);
+  font-size: 1.05rem;
+  margin: 0.75rem 0 0.35rem;
+  break-after: avoid;
+}
+.tclas-recipe__ingredients,
+.tclas-recipe__instructions {
+  padding-left: 1.4rem;
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+.tclas-recipe__ingredients { font-family: var(--p-sans); }
+.tclas-recipe__ingredients li { margin-bottom: 0.1rem; break-inside: avoid; }
+.tclas-recipe__instructions li { margin-bottom: 0.5rem; break-inside: avoid; }
+.tclas-recipe__instructions li::marker {
+  font-family: var(--p-sans);
+  font-weight: 700;
+  color: var(--p-ardoise);
+}
+.tclas-recipe__ing-note { color: var(--p-muted); font-style: italic; }
+.tclas-recipe__tip {
+  list-style: none;
+  border-left: 3px solid var(--p-ardoise);
+  padding: 0.25rem 0 0.25rem 0.75rem;
+  margin-left: -1.4rem;
+  font-style: italic;
+}
+.tclas-recipe__notes { font-size: 1.05rem; line-height: 1.55; }
+.tclas-recipe__notes a { color: var(--p-crimson); }
+
+/* ── Source line ───────────────────────────────────────────────────────── */
+.tclas-print__source {
+  margin-top: 2rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--p-rule);
+  font-family: var(--p-sans);
+  font-size: 0.9rem;
+  color: var(--p-muted);
+}
+
+/* ── Paper ─────────────────────────────────────────────────────────────── */
+@page { margin: 0.6in; }
+
+@media print {
+  #wprm-print-header,
+  #wprm-print-footer-ad { display: none !important; }
+  #wprm-print-content { max-width: none; padding: 0; }
+  body.wprm-print { font-size: 11pt; }
+  .tclas-recipe__title { font-size: 20pt; }
+  .tclas-recipe__ingredients,
+  .tclas-recipe__instructions,
+  .tclas-recipe__notes { font-size: 11pt; }
+  .tclas-print__source,
+  .tclas-print__issue { font-size: 9pt; }
+  .tclas-print__header { margin-bottom: 0.9rem; padding-bottom: 0.5rem; }
+  .tclas-print__logo { width: 9rem; }
+  .tclas-recipe__meta { margin-bottom: 0.9rem; padding: 0.4rem 0; }
+  .tclas-recipe__section { margin-bottom: 0.9rem; }
+  .tclas-recipe__group-title { margin: 0.55rem 0 0.25rem; }
+  .tclas-recipe__ingredients,
+  .tclas-recipe__instructions,
+  .tclas-recipe__notes { line-height: 1.4; }
+  .tclas-recipe__instructions li { margin-bottom: 0.25rem; }
+  .tclas-print__source { margin-top: 1rem; }
+  .tclas-recipe__notes a { color: inherit; text-decoration: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

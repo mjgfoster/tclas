@@ -590,6 +590,15 @@ function tclas_register_acf_fields(): void {
 				'instructions'  => 'Check to hide the byline entirely (e.g., for editorial or institutional content).',
 			],
 			[
+				'key'           => 'field_tclas_hide_featured_image',
+				'label'         => 'Hide featured image on article page',
+				'name'          => 'tclas_hide_featured_image',
+				'type'          => 'true_false',
+				'default_value' => 0,
+				'ui'            => 1,
+				'instructions'  => 'The featured image still shows on the table of contents, issue page and cards. Check this to leave it off the article itself.',
+			],
+			[
 				'key'           => 'field_tclas_members_only',
 				'label'         => 'Members only',
 				'name'          => '_tclas_members_only',

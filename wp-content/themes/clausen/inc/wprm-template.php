@@ -35,6 +35,12 @@ add_filter( 'wprm_get_template', function ( string $output, $recipe ) {
 	$name        = $recipe->name();
 	$summary     = $recipe->summary();
 	$image       = $recipe->image( 'medium_large' );
+	// Skip the card photo when it repeats the featured image already shown
+	// at the top of the article (still used in the recipe's structured data).
+	if ( $image && is_singular() && (int) $recipe->image_id() === (int) get_post_thumbnail_id( get_queried_object_id() )
+		&& ! get_post_meta( get_queried_object_id(), 'tclas_hide_featured_image', true ) ) {
+		$image = '';
+	}
 	$servings    = $recipe->servings();
 	$servings_u  = $recipe->servings_unit();
 	$prep        = (int) $recipe->prep_time();
@@ -87,6 +93,13 @@ add_filter( 'wprm_get_template', function ( string $output, $recipe ) {
 			</div>
 			<?php endif; ?>
 		</dl>
+		<?php endif; ?>
+
+		<?php $print_url = method_exists( $recipe, 'print_url' ) ? $recipe->print_url() : ''; ?>
+		<?php if ( $print_url ) : ?>
+		<p class="tclas-recipe__print">
+			<a class="btn btn-outline-primary btn-sm" href="<?php echo esc_url( $print_url ); ?>" target="_blank" rel="nofollow"><?php esc_html_e( 'Print recipe', 'tclas' ); ?></a>
+		</p>
 		<?php endif; ?>
 
 		<?php if ( ! empty( $ingredients ) ) : ?>
@@ -158,6 +171,58 @@ add_filter( 'wprm_get_template', function ( string $output, $recipe ) {
 	<?php
 	return ob_get_clean();
 }, 10, 2 );
+
+/**
+ * Print page (/wprm_print/…): TCLAS fonts + cookbook-card stylesheet.
+ */
+add_action( 'wprm_print_head', function () {
+	$rel  = '/assets/css/recipe-print.css';
+	$path = get_template_directory() . $rel;
+	$ver  = file_exists( $path ) ? filemtime( $path ) : '1';
+	echo '<link rel="stylesheet" href="' . esc_url( 'https://fonts.googleapis.com/css2?family=Ancizar+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Source+Sans+3:ital,wght@0,400;0,700;1,400;1,700&display=swap' ) . '">' . "\n";
+	echo '<link rel="stylesheet" href="' . esc_url( get_template_directory_uri() . $rel . '?ver=' . $ver ) . '">' . "\n";
+} );
+
+/**
+ * Print page: TCLAS logo + issue line above the recipe, source line below.
+ */
+add_filter( 'wprm_print_output', function ( $output ) {
+	if ( empty( $output['type'] ) || 'recipe' !== $output['type'] || empty( $output['recipe_ids'] ) || ! isset( $output['html'] ) ) {
+		return $output;
+	}
+
+	$recipe    = WPRM_Recipe_Manager::get_recipe( (int) reset( $output['recipe_ids'] ) );
+	$parent_id = $recipe ? (int) $recipe->parent_post_id() : 0;
+	$issue     = '';
+	$source    = home_url( '/' );
+
+	if ( $parent_id && 'publish' === get_post_status( $parent_id ) ) {
+		$source     = get_permalink( $parent_id );
+		$issue_date = get_post_meta( $parent_id, 'tclas_issue_date', true );
+		if ( $issue_date ) {
+			$issue = get_post_meta( $parent_id, 'tclas_issue_title', true );
+			if ( ! $issue ) {
+				$ts    = strtotime( $issue_date . '-01' );
+				$issue = $ts ? date_i18n( 'F Y', $ts ) : $issue_date;
+			}
+		}
+	}
+
+	$logo = get_template_directory_uri() . '/assets/images/logo-header.svg';
+
+	$header  = '<header class="tclas-print__header">';
+	$header .= '<img class="tclas-print__logo" src="' . esc_url( $logo ) . '" alt="' . esc_attr__( 'Twin Cities Luxembourg American Society', 'tclas' ) . '">';
+	if ( $issue ) {
+		$header .= '<p class="tclas-print__issue">' . esc_html__( 'From', 'tclas' ) . ' <em>The Loon &amp; The Lion</em><br>' . esc_html( $issue ) . '</p>';
+	}
+	$header .= '</header>';
+
+	$display = preg_replace( '#^https?://#', '', untrailingslashit( $source ) );
+	$footer  = '<p class="tclas-print__source">' . esc_html__( 'Twin Cities Luxembourg American Society', 'tclas' ) . ' &middot; ' . esc_html( $display ) . '</p>';
+
+	$output['html'] = $header . $output['html'] . $footer;
+	return $output;
+}, 20 );
 
 /**
  * Dequeue WPRM's public stylesheets — we handle all styling.
