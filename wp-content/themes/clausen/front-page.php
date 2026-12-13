@@ -155,7 +155,7 @@ if ( ! $hero_cta2_url )   $hero_cta2_url   = '/about/';
 
 <!-- ── 3. EMAIL SIGNUP (sends to /email-list/, which carries the signup form) ──
      /magazine/ is deliberately NOT the target: that is reserved for
-     The Loon & the Lion once it launches. -->
+     The Loon & The Lion once it launches. -->
 <section class="tclas-events" id="email-signup" aria-label="<?php esc_attr_e( 'Stay in touch', 'tclas' ); ?>">
 	<div class="container-tclas">
 		<div class="tclas-events__header">

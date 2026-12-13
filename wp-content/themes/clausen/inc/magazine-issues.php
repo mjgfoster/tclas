@@ -178,7 +178,7 @@ function tclas_magazine_url(): string {
 /** Breadcrumb step for the magazine landing page ("The Loon & The Lion"). */
 function tclas_magazine_crumb(): array {
 	$page = get_page_by_path( 'magazine' );
-	$name = $page ? get_the_title( $page ) : 'The Loon & the Lion';
+	$name = $page ? get_the_title( $page ) : 'The Loon & The Lion';
 	return [ 'name' => html_entity_decode( wp_strip_all_tags( $name ), ENT_QUOTES, 'UTF-8' ), 'url' => tclas_magazine_url() ];
 }
 

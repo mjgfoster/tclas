@@ -165,7 +165,7 @@ $tour_is_party_week = ( new DateTimeImmutable( 'now', wp_timezone() ) )->format(
 				<?php
 				printf(
 					/* translators: %s: "Ass Ären Numm lëtzebuergesch?" with tooltip */
-					esc_html__( 'This fall brings The Loon & the Lion, our email newsletter — and %s: look up your family name in a searchable index of the surnames Luxembourgers carried to America. Members hear about every launch first.', 'tclas' ),
+					esc_html__( 'This fall brings The Loon & The Lion, our email newsletter — and %s: look up your family name in a searchable index of the surnames Luxembourgers carried to America. Members hear about every launch first.', 'tclas' ),
 					tclas_ltz( 'Ass Ären Numm lëtzebuergesch?', __( 'Is your name Luxembourgish?', 'tclas' ), false )
 				);
 				?>
