@@ -130,14 +130,17 @@ $dept_icon_svgs = [
 <!-- ══════════════════════════════════════════════════════════════════════════
      SECTION 1 — Display Masthead
      ════════════════════════════════════════════════════════════════════════ -->
-<div class="tclas-nl-hero">
+<div class="tclas-page-header tclas-page-header--flag">
 	<div class="container-tclas">
-		<div class="tclas-nl-hero__masthead">
-			<span class="tclas-nl-hero__loon"><?php esc_html_e( 'The Loon', 'tclas' ); ?></span>
-			<span class="tclas-nl-hero__amp"> &amp; </span>
-			<span class="tclas-nl-hero__lion"><?php esc_html_e( 'The Lion', 'tclas' ); ?></span>
+		<?php tclas_breadcrumb(); ?>
+		<div class="tclas-issue-masthead tclas-issue-masthead--landing">
+			<h1 class="tclas-page-header__title">
+				<span class="tclas-issue-masthead__loon"><?php esc_html_e( 'The Loon', 'tclas' ); ?></span>
+				<span class="tclas-issue-masthead__amp"> &amp; </span>
+				<span class="tclas-issue-masthead__lion"><?php esc_html_e( 'The Lion', 'tclas' ); ?></span>
+			</h1>
+			<p class="tclas-issue-masthead__tagline"><?php esc_html_e( 'The magazine of the Twin Cities Luxembourg American Society', 'tclas' ); ?></p>
 		</div>
-		<p class="tclas-nl-hero__sub"><?php esc_html_e( 'The newsletter of the Twin Cities Luxembourg American Society', 'tclas' ); ?></p>
 	</div>
 </div>
 

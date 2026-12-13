@@ -101,8 +101,8 @@ add_action( 'acf/save_post', 'tclas_ltz_bust_transient', 20 );
 /**
  * Wrap each known Luxembourgish term in <span lang="lb">.
  *
- * Skips existing <span lang="lb"> wraps, HTML tags, and attribute values
- * by operating on text nodes only (via a simple state-machine HTML walk).
+ * Works on text between tags only, so attribute values (alt, title, href)
+ * are never touched; skips text already inside a lang="lb" element.
  *
  * @param string $content Post content HTML.
  * @return string
@@ -121,17 +121,54 @@ function tclas_ltz_tag_content( string $content ): string {
 		)
 	);
 
-	// Match terms only outside HTML tags (not inside < > or attribute quotes).
-	// The negative look-ahead/behind for < and > guards against mangling markup.
-	return preg_replace_callback(
-		'/(?<![<"\'=])(' . $pattern . ')(?![>"\'=\w])/u',
-		function ( array $m ): string {
-			// Don't double-wrap — if already inside a lang="lb" context the
-			// browser ignores the inner span, but prevent noise in the DOM.
-			return '<span lang="lb">' . esc_html( $m[1] ) . '</span>';
-		},
-		$content
-	);
+	$regex = '/(?<![\p{L}\p{N}_])(' . $pattern . ')(?![\p{L}\p{N}_])/u';
+
+	// Walk the HTML: tags and comments pass through untouched, so alt text,
+	// titles and URLs are never wrapped. Text inside script/style/code/pre/
+	// textarea, or inside an element already marked lang="lb", is skipped.
+	$parts = preg_split( '/(<!--.*?-->|<[^>]*>)/s', $content, -1, PREG_SPLIT_DELIM_CAPTURE );
+	if ( false === $parts ) {
+		return $content;
+	}
+
+	$skip_tag   = '';
+	$skip_depth = 0;
+	foreach ( $parts as $i => $part ) {
+		if ( '' === $part ) {
+			continue;
+		}
+		if ( 1 === $i % 2 ) { // a tag or comment
+			if ( ! preg_match( '#^<(/?)([a-zA-Z][a-zA-Z0-9-]*)#', $part, $t ) ) {
+				continue;
+			}
+			$closing = '/' === $t[1];
+			$name    = strtolower( $t[2] );
+			$selfish = '/>' === substr( $part, -2 );
+			if ( '' === $skip_tag ) {
+				if ( ! $closing && ! $selfish && (
+					in_array( $name, [ 'script', 'style', 'code', 'pre', 'textarea' ], true )
+					|| preg_match( '/\slang\s*=\s*["\']?lb\b/i', $part )
+				) ) {
+					$skip_tag   = $name;
+					$skip_depth = 1;
+				}
+			} elseif ( $name === $skip_tag && ! $selfish ) {
+				$skip_depth += $closing ? -1 : 1;
+				if ( 0 === $skip_depth ) {
+					$skip_tag = '';
+				}
+			}
+			continue;
+		}
+		if ( '' === $skip_tag ) {
+			$parts[ $i ] = preg_replace_callback(
+				$regex,
+				fn( array $m ): string => '<span lang="lb">' . $m[1] . '</span>',
+				$part
+			);
+		}
+	}
+	return implode( '', $parts );
 }
 
 /**
