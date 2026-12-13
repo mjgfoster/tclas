@@ -162,7 +162,7 @@ if ( $welcome_post ) :
 // ════════════════════════════════════════════════════════════════════════════
 if ( ! empty( $toc_posts ) ) :
 ?>
-<section class="tclas-section bg-white" aria-label="<?php esc_attr_e( 'Articles in this issue', 'tclas' ); ?>">
+<section class="tclas-section tclas-issue-toc-section bg-white" aria-label="<?php esc_attr_e( 'Articles in this issue', 'tclas' ); ?>">
 	<div class="container-tclas">
 		<h2 class="tclas-issue-toc__heading"><?php esc_html_e( 'In this issue', 'tclas' ); ?></h2>
 

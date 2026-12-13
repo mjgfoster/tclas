@@ -3696,6 +3696,10 @@ button.tclas-nav__link {
 }
 
 /* ── Issue page: table of contents ───────────────────────────────────── */
+/* The welcome letter above already ends with its own bottom padding. */
+.tclas-issue-toc-section {
+  padding-top: 0;
+}
 .tclas-issue-toc__heading {
   font-family: var(--font-sans);
   font-size: var(--text-sm);
