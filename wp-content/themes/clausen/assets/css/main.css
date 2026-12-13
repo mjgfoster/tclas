@@ -6499,9 +6499,7 @@ button.tclas-nav__link {
 }
 
 .tclas-article-body__header {
-  padding-bottom: 1.5rem;
   margin-bottom: 1.75rem;
-  border-bottom: 2px solid var(--c-gold);
 }
 
 .tclas-article-body__eyebrow {
@@ -6552,6 +6550,11 @@ button.tclas-nav__link {
   color: var(--c-ardoise);
   line-height: 1.15;
   margin: 0;
+}
+.tclas-article-body__byline {
+  font-family: var(--font-sans);
+  color: var(--c-muted);
+  margin: 0.6rem 0 0;
 }
 
 .tclas-article-related {

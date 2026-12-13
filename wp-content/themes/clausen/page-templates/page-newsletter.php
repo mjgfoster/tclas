@@ -244,7 +244,11 @@ $dept_icon_svgs = [
 <!-- ══════════════════════════════════════════════════════════════════════════
      SECTION 4 — Browse by Topic
      ════════════════════════════════════════════════════════════════════════ -->
-<?php if ( ! empty( $dept_terms ) ) : ?>
+<?php
+// Topic browsing earns its place once there's a back catalogue: show it from
+// the third published issue on.
+$_issue_count = (int) wp_count_terms( [ 'taxonomy' => 'tclas_issue', 'hide_empty' => true ] );
+if ( ! empty( $dept_terms ) && $_issue_count >= 3 ) : ?>
 <section class="tclas-section tclas-nl-topics-section" id="nl-topics" aria-labelledby="tclas-nl-topics-heading">
 	<div class="container-tclas">
 

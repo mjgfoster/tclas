@@ -79,6 +79,12 @@ while ( have_posts() ) :
 					<?php tclas_members_only_badge( get_the_ID() ); ?>
 
 					<h1 class="tclas-article-body__title"><?php the_title(); ?></h1>
+					<?php if ( ! $hide_byline && $author_name ) : ?>
+					<p class="tclas-article-body__byline"><?php
+						/* translators: %s: author name */
+						printf( esc_html__( 'By %s', 'tclas' ), esc_html( $author_name ) );
+					?></p>
+					<?php endif; ?>
 				</header>
 
 				<!-- Featured image (if set) -->
