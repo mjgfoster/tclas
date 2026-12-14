@@ -3768,10 +3768,6 @@ button.tclas-nav__link {
 .tclas-issue-toc__excerpt {
   color: var(--c-muted);
   margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 .tclas-issue-toc__meta {
   display: flex;

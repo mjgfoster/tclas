@@ -169,7 +169,7 @@ if ( ! empty( $toc_posts ) ) :
 		<div class="tclas-issue-toc">
 			<?php foreach ( $toc_posts as $_p ) :
 				$_d       = $_dept( $_p );
-				$_ex      = $_excerpt( $_p, 30 );
+				$_ex      = has_excerpt( $_p->ID ) ? get_the_excerpt( $_p ) : $_excerpt( $_p, 30 ); // written excerpts in full
 				$_by      = $_byline( $_p );
 				$_has_img = has_post_thumbnail( $_p->ID );
 			?>
