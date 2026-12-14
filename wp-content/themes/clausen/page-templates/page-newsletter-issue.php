@@ -207,6 +207,8 @@ if ( ! empty( $toc_posts ) ) :
 			</article>
 			<?php endforeach; ?>
 		</div>
+
+		<div class="tclas-issue-cta-wrap"><?php tclas_magazine_cta( $issue_date ); ?></div>
 	</div>
 </section>
 <?php endif; ?>

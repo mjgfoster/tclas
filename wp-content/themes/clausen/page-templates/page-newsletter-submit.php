@@ -86,8 +86,8 @@ $default_email = $user->ID ? $user->user_email : '';
 
 <div class="tclas-page-header">
 	<div class="container-tclas">
-		<?php tclas_breadcrumb( __( 'Submit a Story', 'tclas' ), false, [ tclas_magazine_crumb() ] ); ?>
-		<h1 class="tclas-page-header__title"><?php esc_html_e( 'Submit a Story', 'tclas' ); ?></h1>
+		<?php tclas_breadcrumb( __( 'Write for us', 'tclas' ), false, [ tclas_magazine_crumb() ] ); ?>
+		<h1 class="tclas-page-header__title"><?php esc_html_e( 'Write for The Loon & The Lion', 'tclas' ); ?></h1>
 	</div>
 </div>
 
@@ -98,9 +98,9 @@ $default_email = $user->ID ? $user->user_email : '';
 
 			<div class="tclas-member-gate">
 				<?php tclas_illustration( 'member_gate_illustration', __( 'Member area', 'tclas' ), 'tclas-member-gate__illustration' ); ?>
-				<h2 class="tclas-member-gate__title"><?php esc_html_e( 'Members only.', 'tclas' ); ?></h2>
+				<h2 class="tclas-member-gate__title"><?php esc_html_e( 'Written by our members', 'tclas' ); ?></h2>
 				<p class="tclas-member-gate__desc">
-					<?php esc_html_e( 'Story submissions are open to TCLAS members. Join or log in to share your idea.', 'tclas' ); ?>
+					<?php esc_html_e( 'We encourage TCLAS members to write for The Loon & The Lion, whether it’s news, a family recipe, a trip or a story you’ve been meaning to tell. Join TCLAS or log in to send yours.', 'tclas' ); ?>
 				</p>
 				<div class="tclas-member-gate__actions">
 					<a href="<?php echo esc_url( home_url( '/join/' ) ); ?>" class="btn btn-primary">
@@ -117,7 +117,7 @@ $default_email = $user->ID ? $user->user_email : '';
 			<div class="tclas-alert tclas-alert--success" role="alert" style="text-align:center;padding:2rem;">
 				<h2 style="margin-top:0;"><?php esc_html_e( 'Thank you!', 'tclas' ); ?></h2>
 				<p>
-					<?php esc_html_e( "We've received your submission. Our team will review it and be in touch if we'd like to feature it in an upcoming newsletter.", 'tclas' ); ?>
+					<?php esc_html_e( "We've received your submission. Our team will review it and be in touch if we'd like to feature it in an upcoming issue.", 'tclas' ); ?>
 				</p>
 				<div style="margin-top:1.5rem;display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;">
 					<a href="<?php the_permalink(); ?>" class="btn btn-outline-ardoise">
@@ -138,7 +138,7 @@ $default_email = $user->ID ? $user->user_email : '';
 			<?php endif; ?>
 
 			<p style="margin-bottom:1.5rem;">
-				<?php esc_html_e( 'Share a story idea, ancestor story, recipe, tradition, or anything else you think would inspire our community. Our editorial team will review submissions and follow up with you.', 'tclas' ); ?>
+				<?php esc_html_e( 'What have you been up to? Send us news, a family recipe, a trip, an ancestor’s story, a tradition, or anything else you think our community would enjoy. We’ll read every submission and follow up with you.', 'tclas' ); ?>
 			</p>
 
 			<form

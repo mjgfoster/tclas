@@ -118,6 +118,8 @@ while ( have_posts() ) :
 				</aside>
 				<?php endif; ?>
 
+				<?php if ( $issue_date ) { tclas_magazine_cta( $issue_date ); } ?>
+
 				<!-- Previous / Next article in this issue ─────────────── -->
 				<?php if ( $issue_date ) :
 					$_all_issue = get_posts( [
