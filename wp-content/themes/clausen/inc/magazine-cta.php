@@ -2,8 +2,9 @@
 /**
  * Closing box for the magazine: the issue page and every article in an issue.
  *
- * Members are asked to write for the magazine (the submission form is
- * members-only). Everyone else is asked to join, with a note that members are
+ * Members are asked for two things: a line of news for the members' news
+ * page, or a story idea; each button opens the (members-only) form with
+ * its type picked. Everyone else is asked to join, with a note that members are
  * encouraged to contribute — so the members-only form isn't a surprise.
  * Both get a "share this issue" button.
  *
@@ -15,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/** URL of the magazine submission page ("Write for us"). */
+/** URL of the magazine submission page ("Share with The Loon & The Lion"). */
 function tclas_magazine_submit_url(): string {
 	return home_url( '/magazine/submit/' );
 }
@@ -31,10 +32,18 @@ function tclas_magazine_cta( string $issue_date ): void {
 	?>
 	<aside class="tclas-mag-cta<?php echo $member ? ' tclas-mag-cta--member' : ''; ?>" aria-label="<?php esc_attr_e( 'Get involved', 'tclas' ); ?>">
 		<?php if ( $member ) : ?>
-			<h2 class="tclas-mag-cta__title"><?php esc_html_e( 'Write for The Loon & The Lion', 'tclas' ); ?></h2>
-			<p class="tclas-mag-cta__text"><?php esc_html_e( 'What have you been up to? Do you have a family recipe, a trip to tell us about, or a story you’ve been meaning to write? We’d love to hear from you.', 'tclas' ); ?></p>
-			<div class="tclas-mag-cta__actions">
-				<a href="<?php echo esc_url( tclas_magazine_submit_url() ); ?>" class="btn btn-primary"><?php esc_html_e( 'Share your story', 'tclas' ); ?></a>
+			<h2 class="tclas-mag-cta__title"><?php esc_html_e( 'Got news? A recipe? Tell us!', 'tclas' ); ?></h2>
+			<div class="tclas-mag-cta__options">
+				<div class="tclas-mag-cta__option">
+					<h3 class="tclas-mag-cta__option-title"><?php esc_html_e( 'Member news', 'tclas' ); ?></h3>
+					<p><?php esc_html_e( 'Got your passport? Back from Luxembourg? Found a cousin in Ettelbruck? Send us a line or two for the members’ news page.', 'tclas' ); ?></p>
+					<a href="<?php echo esc_url( add_query_arg( 'type', 'news', tclas_magazine_submit_url() ) ); ?>" class="btn btn-primary"><?php esc_html_e( 'Send your news', 'tclas' ); ?></a>
+				</div>
+				<div class="tclas-mag-cta__option">
+					<h3 class="tclas-mag-cta__option-title"><?php esc_html_e( 'Story ideas', 'tclas' ); ?></h3>
+					<p><?php esc_html_e( 'A family recipe, a trip, an ancestor’s story? Pitch it, and we’ll help you write it up.', 'tclas' ); ?></p>
+					<a href="<?php echo esc_url( add_query_arg( 'type', 'pitch', tclas_magazine_submit_url() ) ); ?>" class="btn btn-outline-ardoise"><?php esc_html_e( 'Pitch a story', 'tclas' ); ?></a>
+				</div>
 			</div>
 		<?php else : ?>
 			<h2 class="tclas-mag-cta__title"><?php esc_html_e( 'Join TCLAS', 'tclas' ); ?></h2>
@@ -47,7 +56,7 @@ function tclas_magazine_cta( string $issue_date ): void {
 				<?php
 				printf(
 					/* translators: %s: link to the submission page */
-					esc_html__( 'We encourage members to write for The Loon & The Lion, whether it’s news, a recipe or a family story. %s', 'tclas' ),
+					esc_html__( 'Members can share their news in every issue. %s', 'tclas' ),
 					'<a href="' . esc_url( tclas_magazine_submit_url() ) . '">' . esc_html__( 'How to contribute', 'tclas' ) . '</a>'
 				);
 				?>

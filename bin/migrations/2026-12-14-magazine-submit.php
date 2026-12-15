@@ -1,13 +1,14 @@
 <?php
 /**
- * Migration 2026-12-14 — publish the "Write for us" page (/magazine/submit/).
+ * Migration 2026-12-14 — publish the "Share with us" page (/magazine/submit/).
  *
  *   bin/migrate.sh bin/migrations/2026-12-14-magazine-submit.php          (local)
  *   bin/migrate.sh --prod bin/migrations/2026-12-14-magazine-submit.php   (prod)
  *
  * Run right after deploying the theme (the closing box on magazine pages links
  * here). Idempotent. The form itself stays members-only (template logic).
- * Page title becomes "Write for The Loon & The Lion" to match the template's h1.
+ * Page title becomes "Share with The Loon & The Lion" to match the template's h1
+ * (was "Write for…" until 12/15; rerunning renames it).
  */
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -22,7 +23,7 @@ if ( 'page-templates/page-newsletter-submit.php' !== get_page_template_slug( $pa
 	WP_CLI::error( "Page #{$page->ID} at /magazine/submit/ isn't on the Newsletter Submission template — left alone." );
 }
 
-$want_title = 'Write for The Loon & The Lion';
+$want_title = 'Share with The Loon & The Lion';
 $update     = [ 'ID' => $page->ID ];
 if ( 'publish' !== $page->post_status ) { $update['post_status'] = 'publish'; }
 if ( $page->post_title !== $want_title ) { $update['post_title'] = $want_title; }

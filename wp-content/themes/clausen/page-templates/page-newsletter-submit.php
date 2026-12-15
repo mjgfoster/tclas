@@ -15,6 +15,10 @@ get_header();
 // ── Handle form POST ────────────────────────────────────────────────────────
 $submitted    = false;
 $save_error   = '';
+$types        = tclas_nl_submission_types();
+// Preselected from the closing box's buttons (?type=news / ?type=pitch).
+$chosen_type  = sanitize_key( wp_unslash( $_POST['tclas_nl_type'] ?? $_GET['type'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
+if ( ! isset( $types[ $chosen_type ] ) ) { $chosen_type = ''; }
 
 if ( tclas_is_member() && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
 	if (
@@ -27,7 +31,9 @@ if ( tclas_is_member() && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
 		$phone   = sanitize_text_field( $_POST['tclas_nl_phone'] ?? '' );
 		$message = sanitize_textarea_field( $_POST['tclas_nl_message'] ?? '' );
 
-		if ( '' === $name || '' === $email || '' === $message ) {
+		if ( '' === $chosen_type ) {
+			$save_error = __( 'Please choose what you’re sending: member news or a story idea.', 'tclas' );
+		} elseif ( '' === $name || '' === $email || '' === $message ) {
 			$save_error = __( 'Please fill in your name, email, and message.', 'tclas' );
 		} else {
 			$post_id = wp_insert_post( [
@@ -45,6 +51,7 @@ if ( tclas_is_member() && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
 			if ( is_wp_error( $post_id ) ) {
 				$save_error = __( 'Something went wrong. Please try again.', 'tclas' );
 			} else {
+				update_post_meta( $post_id, '_tclas_submission_type',    $chosen_type );
 				update_post_meta( $post_id, '_tclas_submission_name',    $name );
 				update_post_meta( $post_id, '_tclas_submission_email',   $email );
 				update_post_meta( $post_id, '_tclas_submission_phone',   $phone );
@@ -57,10 +64,13 @@ if ( tclas_is_member() && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
 				if ( $admin_email ) {
 					wp_mail(
 						$admin_email,
-						sprintf( __( '[TCLAS] New newsletter submission from %s', 'tclas' ), $name ),
+						/* translators: 1: Member news / Story idea, 2: submitter name */
+						sprintf( __( '[TCLAS] %1$s from %2$s', 'tclas' ), $types[ $chosen_type ], $name ),
 						sprintf(
-							__( "%s submitted a story idea for the newsletter.\n\nMessage:\n%s\n\nReview it in the admin:\n%s", 'tclas' ),
+							/* translators: 1: submitter name, 2: Member news / Story idea, 3: message, 4: admin link */
+							__( "%1\$s sent in: %2\$s\n\nMessage:\n%3\$s\n\nReview it in the admin:\n%4\$s", 'tclas' ),
 							$name,
+							$types[ $chosen_type ],
 							$message,
 							admin_url( 'post.php?post=' . $post_id . '&action=edit' )
 						)
@@ -86,8 +96,8 @@ $default_email = $user->ID ? $user->user_email : '';
 
 <div class="tclas-page-header">
 	<div class="container-tclas">
-		<?php tclas_breadcrumb( __( 'Write for us', 'tclas' ), false, [ tclas_magazine_crumb() ] ); ?>
-		<h1 class="tclas-page-header__title"><?php esc_html_e( 'Write for The Loon & The Lion', 'tclas' ); ?></h1>
+		<?php tclas_breadcrumb( __( 'Share with us', 'tclas' ), false, [ tclas_magazine_crumb() ] ); ?>
+		<h1 class="tclas-page-header__title"><?php esc_html_e( 'Share with The Loon & The Lion', 'tclas' ); ?></h1>
 	</div>
 </div>
 
@@ -98,9 +108,9 @@ $default_email = $user->ID ? $user->user_email : '';
 
 			<div class="tclas-member-gate">
 				<?php tclas_illustration( 'member_gate_illustration', __( 'Member area', 'tclas' ), 'tclas-member-gate__illustration' ); ?>
-				<h2 class="tclas-member-gate__title"><?php esc_html_e( 'Written by our members', 'tclas' ); ?></h2>
+				<h2 class="tclas-member-gate__title"><?php esc_html_e( 'From our members', 'tclas' ); ?></h2>
 				<p class="tclas-member-gate__desc">
-					<?php esc_html_e( 'We encourage TCLAS members to write for The Loon & The Lion, whether it’s news, a family recipe, a trip or a story you’ve been meaning to tell. Join TCLAS or log in to send yours.', 'tclas' ); ?>
+					<?php esc_html_e( 'TCLAS members can share their news in every issue of The Loon & The Lion, and pitch stories too: a family recipe, a trip or a story you’ve been meaning to tell. Join TCLAS or log in to send yours.', 'tclas' ); ?>
 				</p>
 				<div class="tclas-member-gate__actions">
 					<a href="<?php echo esc_url( home_url( '/join/' ) ); ?>" class="btn btn-primary">
@@ -121,7 +131,7 @@ $default_email = $user->ID ? $user->user_email : '';
 				</p>
 				<div style="margin-top:1.5rem;display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;">
 					<a href="<?php the_permalink(); ?>" class="btn btn-outline-ardoise">
-						<?php esc_html_e( 'Submit another idea', 'tclas' ); ?>
+						<?php esc_html_e( 'Send something else', 'tclas' ); ?>
 					</a>
 					<a href="<?php echo esc_url( home_url( '/member-hub/' ) ); ?>" class="btn btn-outline-ardoise">
 						<?php esc_html_e( '← Back to hub', 'tclas' ); ?>
@@ -138,7 +148,7 @@ $default_email = $user->ID ? $user->user_email : '';
 			<?php endif; ?>
 
 			<p style="margin-bottom:1.5rem;">
-				<?php esc_html_e( 'What have you been up to? Send us news, a family recipe, a trip, an ancestor’s story, a tradition, or anything else you think our community would enjoy. We’ll read every submission and follow up with you.', 'tclas' ); ?>
+				<?php esc_html_e( 'Send us a line or two of news for the members’ news page, or an idea for a story: a family recipe, a trip, an ancestor, a tradition. We read everything and will follow up with you.', 'tclas' ); ?>
 			</p>
 
 			<form
@@ -149,6 +159,20 @@ $default_email = $user->ID ? $user->user_email : '';
 				novalidate
 			>
 				<?php wp_nonce_field( 'tclas_nl_submit_' . get_current_user_id(), 'tclas_nl_submit_nonce' ); ?>
+
+				<fieldset class="tclas-story-fieldset tclas-nl-type">
+					<legend class="tclas-story-social-label"><?php esc_html_e( 'What are you sending? (required)', 'tclas' ); ?></legend>
+					<label class="tclas-nl-type__option">
+						<input type="radio" name="tclas_nl_type" value="news" required <?php checked( 'news', $chosen_type ); ?>>
+						<span><strong><?php echo esc_html( $types['news'] ); ?></strong>
+						<?php esc_html_e( 'A line or two about you or your family: a passport, a trip, a cousin found.', 'tclas' ); ?></span>
+					</label>
+					<label class="tclas-nl-type__option">
+						<input type="radio" name="tclas_nl_type" value="pitch" <?php checked( 'pitch', $chosen_type ); ?>>
+						<span><strong><?php echo esc_html( $types['pitch'] ); ?></strong>
+						<?php esc_html_e( 'A recipe, a trip, an ancestor’s story or a tradition you’d like to write about. We’ll help.', 'tclas' ); ?></span>
+					</label>
+				</fieldset>
 
 				<fieldset class="tclas-story-fieldset">
 
@@ -192,7 +216,7 @@ $default_email = $user->ID ? $user->user_email : '';
 
 					<!-- Message -->
 					<label class="tclas-story-social-label tclas-story-social-label--mt" for="tclas-nl-message">
-						<?php esc_html_e( 'Message / Story idea (required)', 'tclas' ); ?>
+						<?php esc_html_e( 'Your news or idea (required)', 'tclas' ); ?>
 					</label>
 					<textarea
 						id="tclas-nl-message"
@@ -200,7 +224,7 @@ $default_email = $user->ID ? $user->user_email : '';
 						class="tclas-story-input"
 						rows="8"
 						required
-						placeholder="<?php esc_attr_e( 'Share a story idea, ancestor story, recipe, tradition, or anything else you think would inspire our community…', 'tclas' ); ?>"
+						placeholder="<?php esc_attr_e( 'Tell us what’s new, or what you’d like to write about…', 'tclas' ); ?>"
 					><?php echo esc_textarea( $_POST['tclas_nl_message'] ?? '' ); ?></textarea>
 
 				</fieldset>

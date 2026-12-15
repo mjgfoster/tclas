@@ -10443,6 +10443,25 @@ input:disabled + .tclas-toggle__slider::before {
 .tclas-mag-cta__text {
   margin: 0 0 1.25rem;
 }
+.tclas-mag-cta__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1.5rem 2rem;
+  margin: 1rem 0 1.5rem;
+}
+.tclas-mag-cta__option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.tclas-mag-cta__option p {
+  margin: 0 0 1rem;
+  flex: 1;
+}
+.tclas-mag-cta__option-title {
+  margin: 0 0 0.35rem;
+  color: var(--c-ardoise);
+}
 .tclas-mag-cta__actions {
   display: flex;
   flex-wrap: wrap;
@@ -10480,4 +10499,170 @@ input:disabled + .tclas-toggle__slider::before {
 }
 .tclas-issue-cta-wrap {
   max-width: 760px;
+}
+
+/* Submission form: "What are you sending?" */
+.tclas-nl-type {
+  margin-bottom: 1.5rem;
+}
+.tclas-nl-type legend {
+  font-size: inherit; /* match the other field labels, not Bootstrap's big legend */
+  margin-bottom: 0;
+}
+.tclas-nl-type__option {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin-top: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.tclas-nl-type__option:has(input:checked) {
+  border-color: var(--c-ardoise);
+  background: var(--c-or-pale);
+}
+.tclas-nl-type__option input {
+  margin-top: 0.35rem;
+  flex: none;
+}
+.tclas-nl-type__option strong {
+  display: block;
+}
+
+/* ── Call-out styles (Group block → Styles: inc/callout-styles.php) ──────
+   Sans serif, upright. .tclas-nl-cta is the class Issue 1's "Tell us your
+   news" box was built with; it looks like Section break until a style is
+   picked for it in the editor. */
+.wp-block-group.is-style-tclas-note,
+.wp-block-group.is-style-tclas-break,
+.wp-block-group.is-style-tclas-card,
+.tclas-nl-cta:not([class*="is-style-tclas-"]) {
+  font-family: var(--font-sans);
+  margin-top: 3rem;
+  margin-bottom: 2rem;
+}
+:is(.is-style-tclas-note, .is-style-tclas-break, .is-style-tclas-card, .tclas-nl-cta) :is(h2, h3, h4):first-child {
+  margin-top: 0;
+}
+:is(.is-style-tclas-note, .is-style-tclas-break, .is-style-tclas-card, .tclas-nl-cta) > :last-child,
+:is(.is-style-tclas-note, .is-style-tclas-break, .is-style-tclas-card, .tclas-nl-cta) .wp-block-group__inner-container > :last-child {
+  margin-bottom: 0;
+}
+
+/* Side note: blue rule down the left */
+.wp-block-group.is-style-tclas-note {
+  padding: 0.25rem 0 0.25rem 1.5rem;
+  border-left: 4px solid var(--c-ardoise);
+}
+.is-style-tclas-note :is(h2, h3, h4) {
+  color: var(--c-ardoise);
+}
+
+/* Section break: the loon swimming up to the rampant lion on one shared line
+   of water, which sits on the rule. Art: assets/images/section-break-loon-lion.webp
+   (full size in newsletter-build/2026-12/src/flags/). */
+.wp-block-group.is-style-tclas-break,
+.tclas-nl-cta:not([class*="is-style-tclas-"]) {
+  position: relative;
+  margin-top: 6rem;
+  padding-top: 2rem;
+  /* the rule, in two halves; the art's waves fill the gap between them */
+  background:
+    linear-gradient(var(--c-border-dk), var(--c-border-dk)) left top / calc(50% - 4.4rem) 1px no-repeat,
+    linear-gradient(var(--c-border-dk), var(--c-border-dk)) right top / calc(50% - 4.4rem) 1px no-repeat;
+  text-align: center;
+}
+.wp-block-group.is-style-tclas-break::before,
+.tclas-nl-cta:not([class*="is-style-tclas-"])::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 9rem;
+  height: 3.75rem;
+  transform: translate(-50%, 0.45rem);
+  background: url("../images/section-break-loon-lion.webp") bottom center / contain no-repeat;
+}
+:is(.is-style-tclas-break, .tclas-nl-cta:not([class*="is-style-tclas-"])) :is(h2, h3, h4) {
+  color: var(--c-crimson);
+}
+:is(.is-style-tclas-break, .tclas-nl-cta:not([class*="is-style-tclas-"])) p {
+  max-width: 34em;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Dashed card */
+.wp-block-group.is-style-tclas-card {
+  padding: 1.5rem 1.75rem;
+  border: 2px dashed var(--c-border-dk);
+  border-radius: var(--radius);
+  background: var(--c-white);
+}
+.is-style-tclas-card :is(h2, h3, h4) {
+  color: var(--c-vert);
+}
+
+/* Context note: Roude Léiw roundel beside a "Gutt ze wëssen" heading */
+.wp-block-group.is-style-tclas-context {
+  font-family: var(--font-sans);
+  margin-top: 2.5rem;
+  margin-bottom: 2.5rem;
+  position: relative;
+  padding: 1.5rem 1.75rem 1.5rem 5.25rem;
+  background: var(--c-or-pale);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+}
+.wp-block-group.is-style-tclas-context::before {
+  content: "";
+  position: absolute;
+  top: 1.4rem;
+  left: 1.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--c-crimson);
+  -webkit-mask: url("../images/roude-leiw-roundel.svg") center / contain no-repeat;
+  mask: url("../images/roude-leiw-roundel.svg") center / contain no-repeat;
+}
+.is-style-tclas-context :is(h2, h3, h4) {
+  color: var(--c-crimson);
+}
+.is-style-tclas-context :is(h2, h3, h4):first-child {
+  margin-top: 0;
+  min-height: 2.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: center;
+  column-gap: 0.4em;
+  line-height: 1.2;
+}
+/* English gloss beside the Luxembourgish, like the department eyebrows
+   (wraps under it when there isn't room). In the editor: type the gloss
+   in italics (Cmd-I) inside the heading. */
+.is-style-tclas-context :is(h2, h3, h4) em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--c-muted);
+}
+.is-style-tclas-context > :last-child,
+.is-style-tclas-context .wp-block-group__inner-container > :last-child {
+  margin-bottom: 0;
+}
+@media (max-width: 575px) {
+  /* Phones: lion beside the heading only; text uses the full width */
+  .wp-block-group.is-style-tclas-context {
+    padding: 1.25rem;
+  }
+  .wp-block-group.is-style-tclas-context::before {
+    left: 1.25rem;
+    top: 1.25rem;
+  }
+  .is-style-tclas-context :is(h2, h3, h4):first-child {
+    padding-left: 3.25rem;
+    margin-bottom: 0.75rem;
+  }
 }

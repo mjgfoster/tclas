@@ -70,6 +70,7 @@ $tclas_modules = [
 	'inc/magazine-issues.php',    // Issue records + /magazine/issue-{n}/ routing
 	'inc/magazine-events.php',    // [tclas_mag_event] event rows in magazine articles
 	'inc/magazine-cta.php',       // closing box: write for us / join / share
+	'inc/callout-styles.php',     // Group block styles: side note / section break / dashed card
 	'inc/newsletter-submissions.php', // Member story submission queue + admin meta boxes
 	// ── Member messaging ─────────────────────────────────────────────────
 	'inc/messaging.php',              // Member-to-member messaging: DB table, CRUD, AJAX, email

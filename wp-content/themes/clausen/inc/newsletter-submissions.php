@@ -12,6 +12,29 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 // ═══════════════════════════════════════════════════════════════════════════
+// SECTION 0 — Submission types
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * What a member can send in: a short news item for the members' news page,
+ * or an idea for a story. Stored in _tclas_submission_type.
+ *
+ * @return array<string,string> slug => label
+ */
+function tclas_nl_submission_types(): array {
+	return [
+		'news'  => __( 'Member news', 'tclas' ),
+		'pitch' => __( 'Story idea', 'tclas' ),
+	];
+}
+
+/** Label for a stored type; submissions from before types existed show "—". */
+function tclas_nl_submission_type_label( int $post_id ): string {
+	$type = (string) get_post_meta( $post_id, '_tclas_submission_type', true );
+	return tclas_nl_submission_types()[ $type ] ?? '—';
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
 // SECTION 1 — Admin meta boxes
 // ═══════════════════════════════════════════════════════════════════════════
 
@@ -55,6 +78,10 @@ function tclas_nl_submission_details_box( WP_Post $post ): void {
 	}
 	?>
 	<table class="form-table" role="presentation">
+		<tr>
+			<th scope="row"><?php esc_html_e( 'Type', 'tclas' ); ?></th>
+			<td><strong><?php echo esc_html( tclas_nl_submission_type_label( $post->ID ) ); ?></strong></td>
+		</tr>
 		<tr>
 			<th scope="row"><?php esc_html_e( 'Submitter', 'tclas' ); ?></th>
 			<td>
@@ -191,6 +218,7 @@ function tclas_nl_submission_columns( array $columns ): array {
 	foreach ( $columns as $key => $label ) {
 		$new[ $key ] = $label;
 		if ( 'title' === $key ) {
+			$new['tclas_type']      = __( 'Type', 'tclas' );
 			$new['tclas_submitter'] = __( 'Submitter', 'tclas' );
 			$new['tclas_email']    = __( 'Email', 'tclas' );
 			$new['tclas_status']   = __( 'Status', 'tclas' );
@@ -202,6 +230,9 @@ function tclas_nl_submission_columns( array $columns ): array {
 add_action( 'manage_tclas_nl_submit_posts_custom_column', 'tclas_nl_submission_column_content', 10, 2 );
 function tclas_nl_submission_column_content( string $column, int $post_id ): void {
 	switch ( $column ) {
+		case 'tclas_type':
+			echo esc_html( tclas_nl_submission_type_label( $post_id ) );
+			break;
 		case 'tclas_submitter':
 			echo esc_html( get_post_meta( $post_id, '_tclas_submission_name', true ) );
 			break;
