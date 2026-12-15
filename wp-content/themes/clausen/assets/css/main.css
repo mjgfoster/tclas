@@ -6391,7 +6391,7 @@ button.tclas-nav__link {
   text-shadow: none;
   text-align: left;
   font-family: var(--font-sans);
-  font-size: var(--text-base);
+  font-size: var(--text-md);
   font-style: italic;
   line-height: 1.5;
   color: var(--c-muted);
@@ -6489,13 +6489,22 @@ button.tclas-nav__link {
   border-radius: 2px;
 }
 
-.tclas-article-body__caption {
+/* One caption style for the featured image and for captions in the article
+   text (Image block → .wp-element-caption; gallery captions below match). */
+.tclas-article-body__caption,
+.entry-content figcaption.wp-element-caption {
+  margin: 0;
   padding: 0.5rem 0 0;
+  text-align: left;
   font-family: var(--font-sans);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   color: var(--c-muted);
   font-style: italic;
   line-height: 1.5;
+}
+.entry-content figure.wp-block-image:has(> figcaption) > img,
+.entry-content figure.wp-block-image:has(> figcaption) > a > img {
+  margin-bottom: 0; /* caption sits right under its photo */
 }
 
 .tclas-article-body__header {
