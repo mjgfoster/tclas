@@ -90,6 +90,11 @@ foreach ( $edits as $slug => $list ) {
 	foreach ( $list as [ $field, $old, $new ] ) {
 		$hay   = $fields[ $field ];
 		$where = 'post_excerpt' === $field ? '[excerpt] ' : '';
+		// The spellings note was later moved by hand (12/15); never re-add it.
+		if ( false !== strpos( $new, 'spellings from RTL' ) && false !== stripos( $hay, 'spellings from' ) ) {
+			$log( 'OK', $where . 'spellings note already in the article (moved by hand)' );
+			continue;
+		}
 		if ( false !== strpos( $hay, $new ) ) {
 			$log( 'OK', $where . $short( $new ) );
 			continue;
