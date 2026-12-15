@@ -547,3 +547,18 @@ add_action( 'wp_body_open', function () {
 	echo '<div class="tclas-issue-preview-bar" role="note"><strong>' . esc_html__( 'Preview', 'tclas' ) . '</strong> ' . esc_html__( 'This issue isn’t published yet. Please don’t share this link.', 'tclas' ) . '</div>';
 } );
 
+
+// Recipe cards in a previewed issue. WP Recipe Maker keeps a recipe's status in
+// step with its article, so a draft article has a draft recipe, which WPRM hides
+// from anyone who can't read it. With the issue's preview key, let visitors read
+// draft recipes whose article is in the issue being previewed. Publishing the
+// article publishes the recipe, and this stops mattering.
+add_filter( 'map_meta_cap', function ( array $caps, string $cap, int $user_id, array $args ): array {
+	if ( 'read_post' !== $cap || empty( $args[0] ) || ! tclas_issue_preview_by_key() ) { return $caps; }
+	$recipe = get_post( $args[0] );
+	if ( ! $recipe || 'wprm_recipe' !== $recipe->post_type
+		|| ! in_array( $recipe->post_status, [ 'draft', 'pending', 'future' ], true ) ) { return $caps; }
+	$parent = (int) get_post_meta( $recipe->ID, 'wprm_parent_post_id', true );
+	$term   = tclas_requested_issue();
+	return ( $parent && $term && has_term( $term->term_id, TCLAS_ISSUE_TAX, $parent ) ) ? [ 'exist' ] : $caps;
+}, 10, 4 );
