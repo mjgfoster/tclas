@@ -22,6 +22,10 @@
 						</div>
 						<span class="tclas-footer__brand-tagline" lang="lb">Mir sinn hei.</span>
 						<?php
+						// org_address (Theme Options) says "…American Soc Iety". The space is
+						// deliberate: it copies the IRS record, which has the stray space in
+						// our name. Leave it until the name is corrected with the next return
+						// filing, then fix it here. Not a typo; don't "clean it up" early.
 						$desc = function_exists( 'get_field' ) ? get_field( 'org_address', 'option' ) : '';
 						if ( $desc ) :
 						?>
