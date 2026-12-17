@@ -562,3 +562,71 @@ add_filter( 'map_meta_cap', function ( array $caps, string $cap, int $user_id, a
 	$term   = tclas_requested_issue();
 	return ( $parent && $term && has_term( $term->term_id, TCLAS_ISSUE_TAX, $parent ) ) ? [ 'exist' ] : $caps;
 }, 10, 4 );
+
+
+// ════════════════════════════════════════════════════════════════════════════
+//  Link previews for /magazine/issue-{n}/
+// ════════════════════════════════════════════════════════════════════════════
+
+/**
+ * The issue page is a custom route, so The SEO Framework mistakes it for the
+ * home page: canonical + og:url pointed at twincities.lu/ and the preview was
+ * the site name and logo. Describe the issue instead.
+ *
+ * Optional term meta per issue:
+ *   tclas_issue_social_image        attachment ID (landscape works best;
+ *                                   falls back to the welcome letter's cover)
+ *   tclas_issue_social_description  one sentence for the preview
+ */
+add_filter( 'the_seo_framework_meta_render_data', function ( $tags ) {
+	$term = $GLOBALS['tclas_current_issue'] ?? null;
+	if ( ! $term instanceof WP_Term || ! is_array( $tags ) ) { return $tags; }
+
+	$num   = tclas_issue_number( $term );
+	$url   = home_url( '/magazine/issue-' . $num . '/' );
+	$title = 'The Loon & The Lion: ' . tclas_issue_label( $term );
+	$desc  = trim( (string) get_term_meta( $term->term_id, 'tclas_issue_social_description', true ) );
+	if ( '' === $desc ) { $desc = 'The magazine of the Twin Cities Luxembourg American Society.'; }
+
+	$image_id = (int) get_term_meta( $term->term_id, 'tclas_issue_social_image', true );
+	if ( ! $image_id ) {
+		$welcome = get_posts( [
+			'post_type'   => 'post',
+			'numberposts' => 1,
+			'fields'      => 'ids',
+			'tax_query'   => [
+				[ 'taxonomy' => 'tclas_issue', 'field' => 'term_id', 'terms' => $term->term_id ],
+				[ 'taxonomy' => 'tclas_department', 'field' => 'slug', 'terms' => 'wellkomm' ],
+			],
+		] );
+		$image_id = $welcome ? (int) get_post_thumbnail_id( $welcome[0] ) : 0;
+	}
+	$image = $image_id ? wp_get_attachment_image_src( $image_id, 'large' ) : false;
+
+	$set = function ( string $key, string $attr, string $name, string $value ) use ( &$tags ) {
+		$tags[ $key ] = [ 'attributes' => [ $attr => $name, 'content' => $value ] ];
+	};
+
+	if ( isset( $tags['canonical'] ) ) {
+		$tags['canonical']['attributes']['href'] = $url;
+	}
+	$set( 'og:url', 'property', 'og:url', $url );
+	$set( 'og:title', 'property', 'og:title', $title );
+	$set( 'twitter:title', 'name', 'twitter:title', $title );
+	$set( 'description', 'name', 'description', $desc );
+	$set( 'og:description', 'property', 'og:description', $desc );
+	$set( 'twitter:description', 'name', 'twitter:description', $desc );
+
+	if ( $image ) {
+		foreach ( array_keys( $tags ) as $k ) {
+			if ( 0 === strpos( (string) $k, 'og:image' ) || 'twitter:image' === $k || 0 === strpos( (string) $k, 'twitter:image:' ) ) { unset( $tags[ $k ] ); }
+		}
+		$set( 'og:image:0', 'property', 'og:image', $image[0] );
+		$set( 'og:image:width:0', 'property', 'og:image:width', (string) $image[1] );
+		$set( 'og:image:height:0', 'property', 'og:image:height', (string) $image[2] );
+		$alt = (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true );
+		if ( '' !== $alt ) { $set( 'og:image:alt:0', 'property', 'og:image:alt', $alt ); }
+		$set( 'twitter:image', 'name', 'twitter:image', $image[0] );
+	}
+	return $tags;
+} );
