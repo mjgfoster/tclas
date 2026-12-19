@@ -626,13 +626,13 @@ function tclas_gift_admin_page(): void {
 				<?php esc_html_e( 'Export CSV', 'tclas' ); ?>
 			</button>
 			<button type="submit" name="action" value="tclas_gift_labels" class="button">
-				<?php esc_html_e( 'Print labels', 'tclas' ); ?>
+				<?php esc_html_e( 'Labels (PDF)', 'tclas' ); ?>
 			</button>
 			<select name="label_sheet">
 				<option value="5160"><?php esc_html_e( 'Avery 5160 — 30 per sheet (2⅝ × 1 in)', 'tclas' ); ?></option>
 				<option value="5163"><?php esc_html_e( 'Avery 5163 — 10 per sheet (4 × 2 in)', 'tclas' ); ?></option>
 			</select>
-			<span class="description"><?php esc_html_e( 'Exports what the filter above is showing. Households without a mailable address are left out of the label sheet.', 'tclas' ); ?></span>
+			<span class="description"><?php esc_html_e( 'Exports what the filter above is showing. Labels open as a PDF: print it at “Actual size” (100%). Households without a mailable address are left out of the label sheet.', 'tclas' ); ?></span>
 		</form>
 
 		<!-- ── The list ──────────────────────────────────────────────────── -->
@@ -836,11 +836,92 @@ function tclas_gift_export_csv(): void {
 add_action( 'admin_post_tclas_gift_export', 'tclas_gift_export_csv' );
 
 /**
- * Print-ready label sheet.
+ * Avery sheet geometry, in inches: label size, gutter, grid, and the sheet's
+ * own top/left margins. Rows butt together; only columns have a gutter.
  *
- * Laid out in inches against @page so the browser's print dialog maps 1:1 onto
- * the stock. Set margins to "None"/"Default" and scale to 100% — then run one
- * plain-paper proof over a real sheet before committing the labels.
+ * @return array<string,array<string,float|int>>
+ */
+function tclas_gift_label_specs(): array {
+	return [
+		'5160' => [ 'w' => 2.625, 'h' => 1.0, 'cols' => 3, 'rows' => 10, 'gap' => 0.125,  'top' => 0.5, 'left' => 0.1875,  'font' => 10 ],
+		'5163' => [ 'w' => 4.0,   'h' => 2.0, 'cols' => 2, 'rows' => 5,  'gap' => 0.1875, 'top' => 0.5, 'left' => 0.15625, 'font' => 14 ],
+	];
+}
+
+/**
+ * Build the label sheet as a US Letter PDF.
+ *
+ * A PDF rather than a print-styled web page because browsers let the print
+ * dialog override page margins, which shifts the whole grid off the stock.
+ * Uses the TCPDF setup and fonts from inc/gift-card.php.
+ *
+ * @param array<int,string[]> $labels One list of lines per label; line 0 is the name.
+ * @return string PDF bytes.
+ */
+function tclas_gift_labels_pdf( array $labels, string $sheet, string $title ): string {
+	tclas_gm_card_load_libs();
+
+	$specs = tclas_gift_label_specs();
+	$s     = $specs[ $sheet ] ?? $specs['5160'];
+	$font  = 'sourcesans3';
+	$pad_x = 0.18;
+	$pad_y = 0.08;
+	$lead  = 1.2;
+	$max_w = $s['w'] - 2 * $pad_x;
+	$max_h = $s['h'] - 2 * $pad_y;
+
+	$pdf = new TCLAS_GM_Card_PDF( 'P', 'in', 'LETTER', true, 'UTF-8' );
+	$pdf->SetTitle( $title );
+	$pdf->setPrintHeader( false );
+	$pdf->setPrintFooter( false );
+	$pdf->SetMargins( 0, 0, 0 );
+	$pdf->setCellPaddings( 0, 0, 0, 0 );
+	$pdf->SetAutoPageBreak( false );
+	$pdf->setFontSubsetting( true );
+	// Asks the PDF viewer to default to "Actual size" instead of "Fit to page".
+	$pdf->setViewerPreferences( [ 'PrintScaling' => 'None' ] );
+	tclas_gm_card_add_fonts( $pdf );
+
+	$per_page = $s['cols'] * $s['rows'];
+	if ( ! $labels ) {
+		$pdf->AddPage();
+	}
+	foreach ( array_values( $labels ) as $i => $lines ) {
+		$slot = $i % $per_page;
+		if ( 0 === $slot ) {
+			$pdf->AddPage();
+		}
+		$x = $s['left'] + ( $slot % $s['cols'] ) * ( $s['w'] + $s['gap'] );
+		$y = $s['top'] + intdiv( $slot, $s['cols'] ) * $s['h'];
+
+		// Shrink the whole label until its longest line and its height both fit.
+		$size = (float) $s['font'];
+		while ( $size > 6 ) {
+			$widest = 0.0;
+			foreach ( $lines as $n => $line ) {
+				$widest = max( $widest, $pdf->GetStringWidth( $line, $font, 0 === $n ? 'B' : '', $size ) );
+			}
+			if ( $widest <= $max_w && count( $lines ) * $size * $lead / 72 <= $max_h ) {
+				break;
+			}
+			$size -= 0.5;
+		}
+
+		$line_h = $size * $lead / 72;
+		$ty     = $y + ( $s['h'] - count( $lines ) * $line_h ) / 2;
+		foreach ( $lines as $n => $line ) {
+			$pdf->SetFont( $font, 0 === $n ? 'B' : '', $size );
+			$pdf->SetXY( $x + $pad_x, $ty + $n * $line_h );
+			// Stretch mode 1: squeeze horizontally only if it still doesn't fit at 6pt.
+			$pdf->Cell( $max_w, $line_h, $line, 0, 0, 'L', false, '', 1, true );
+		}
+	}
+
+	return $pdf->Output( '', 'S' );
+}
+
+/**
+ * Send the label sheet to the browser as a PDF.
  */
 function tclas_gift_export_labels(): void {
 	$year = 0;
@@ -848,110 +929,22 @@ function tclas_gift_export_labels(): void {
 	$list = array_values( array_filter( $list, fn( $r ) => $r['mailable'] ) );
 
 	$sheet = isset( $_POST['label_sheet'] ) ? sanitize_key( wp_unslash( $_POST['label_sheet'] ) ) : '5160';
+	if ( ! isset( tclas_gift_label_specs()[ $sheet ] ) ) {
+		$sheet = '5160';
+	}
 
-	// Avery specs: label size, gutter, grid, and the sheet's own top/left margins.
-	$specs = [
-		'5160' => [ 'w' => 2.625, 'h' => 1.0, 'cols' => 3, 'rows' => 10, 'gap' => 0.125,  'top' => 0.5, 'left' => 0.1875,  'font' => 10 ],
-		'5163' => [ 'w' => 4.0,   'h' => 2.0, 'cols' => 2, 'rows' => 5,  'gap' => 0.1875, 'top' => 0.5, 'left' => 0.15625, 'font' => 12 ],
-	];
-	$s = $specs[ $sheet ] ?? $specs['5160'];
-
-	// Chunk into explicit pages rather than letting the printer decide where the
-	// grid breaks — a label sliced across a page boundary wastes a whole sheet.
-	$pages = array_chunk( $list, $s['cols'] * $s['rows'] );
+	$bytes = tclas_gift_labels_pdf(
+		array_map( fn( $r ) => tclas_gift_address_lines( $r['address'], $r['name'] ), $list ),
+		$sheet,
+		/* translators: %d: gift year */
+		sprintf( __( 'TCLAS member gift labels — %d', 'tclas' ), $year )
+	);
 
 	nocache_headers();
-	header( 'Content-Type: text/html; charset=utf-8' );
-	?>
-<!DOCTYPE html>
-<html <?php language_attributes(); ?>>
-<head>
-	<meta charset="<?php bloginfo( 'charset' ); ?>">
-	<title><?php printf( esc_html__( 'TCLAS member gift labels — %d', 'tclas' ), (int) $year ); ?></title>
-	<style>
-		@page {
-			size: letter portrait;
-			margin: <?php echo esc_html( $s['top'] ); ?>in <?php echo esc_html( $s['left'] ); ?>in;
-		}
-		* { box-sizing: border-box; }
-		body {
-			margin: 0;
-			font-family: Helvetica, Arial, sans-serif;
-			color: #000;
-			background: #f6f7f7;
-		}
-		.toolbar {
-			padding: 1rem;
-			background: #fff;
-			border-bottom: 1px solid #c3c4c7;
-			font-size: 14px;
-			line-height: 1.5;
-		}
-		.toolbar button { font: inherit; padding: .4rem .9rem; cursor: pointer; }
-		.sheet {
-			display: grid;
-			grid-template-columns: repeat(<?php echo (int) $s['cols']; ?>, <?php echo esc_html( $s['w'] ); ?>in);
-			column-gap: <?php echo esc_html( $s['gap'] ); ?>in;
-			grid-auto-rows: <?php echo esc_html( $s['h'] ); ?>in;
-			background: #fff;
-			margin: 1rem auto;
-			padding: <?php echo esc_html( $s['top'] ); ?>in <?php echo esc_html( $s['left'] ); ?>in;
-			width: 8.5in;
-		}
-		.sheet + .sheet { margin-top: 2rem; }
-		.label {
-			padding: 0.13in 0.18in;
-			overflow: hidden;
-			font-size: <?php echo (int) $s['font']; ?>pt;
-			line-height: 1.22;
-			display: flex;
-			flex-direction: column;
-			justify-content: center;
-		}
-		.label .name { font-weight: 700; }
-		@media print {
-			body { background: #fff; }
-			.toolbar { display: none; }
-			.sheet { margin: 0; padding: 0; width: auto; break-after: page; page-break-after: always; }
-			.sheet:last-child { break-after: auto; page-break-after: auto; }
-			.label { break-inside: avoid; page-break-inside: avoid; }
-		}
-	</style>
-</head>
-<body>
-	<div class="toolbar">
-		<button onclick="window.print()"><?php esc_html_e( 'Print', 'tclas' ); ?></button>
-		&nbsp;
-		<?php
-		printf(
-			/* translators: 1: number of labels, 2: Avery sheet number, 3: gift year */
-			esc_html__( '%1$d labels · Avery %2$s · %3$d gift mailing', 'tclas' ),
-			count( $list ),
-			esc_html( $sheet ),
-			(int) $year
-		);
-		?>
-		<br>
-		<small><?php esc_html_e( 'Print at 100% scale with page margins set to None. Proof one sheet on plain paper against a real label sheet before printing the stock.', 'tclas' ); ?></small>
-	</div>
-
-	<?php foreach ( $pages as $page ) : ?>
-		<div class="sheet">
-			<?php foreach ( $page as $row ) : ?>
-				<div class="label">
-					<?php
-					$lines = tclas_gift_address_lines( $row['address'], $row['name'] );
-					foreach ( $lines as $i => $line ) :
-						?>
-						<div class="<?php echo 0 === $i ? 'name' : ''; ?>"><?php echo esc_html( $line ); ?></div>
-					<?php endforeach; ?>
-				</div>
-			<?php endforeach; ?>
-		</div>
-	<?php endforeach; ?>
-</body>
-</html>
-	<?php
+	header( 'Content-Type: application/pdf' );
+	header( 'Content-Disposition: inline; filename="TCLAS-gift-labels-' . $year . '-avery-' . $sheet . '.pdf"' );
+	header( 'Content-Length: ' . strlen( $bytes ) );
+	echo $bytes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- binary PDF.
 	exit;
 }
 add_action( 'admin_post_tclas_gift_labels', 'tclas_gift_export_labels' );
