@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Luxembourg Citizenship Quiz
  * Description: A dynamic, generation-by-generation shortcode quiz to determine eligibility for Luxembourgish citizenship.
- * Version: 2.1
+ * Version: 2.2
  * Author: Matthew J. Foster
  */
 
@@ -51,31 +51,50 @@ function lcq_outcomes(): array {
 
 		// ── Lineage outcomes ─────────────────────────────────────────────
 		'outcome_adopted' => [
-			'headline' => 'Your situation has some unique nuances.',
-			'body'     => 'If you were adopted into a Luxembourgish family, you may qualify for citizenship—but you’ll have to contact someone to discuss your case.',
+			'headline' => 'Adoption can change the answer.',
+			'body'     => 'If you were adopted into a Luxembourgish family, you may qualify. Luxembourg looks at legal family ties, and Article 23 specifically includes adoptive parents. If you were born into a Luxembourgish family and adopted out of it, you generally don’t qualify through your birth family. The details matter, so contact the Ministry of Justice about your situation.',
 			'type'     => null,
 		],
 		'outcome_too_deep' => [
-			'headline' => 'Your Luxembourgish connection appears to go back many generations.',
-			'body'     => 'This quiz traces ancestry up to seven generations. Your Luxembourg connection appears to be beyond that range, which is outside the scope of the standard Article 7 pathway and beyond the reach of Article 23. While this makes qualifying by descent unlikely under current law, every family’s records are different, and there may be details in your specific lineage that change the picture. We encourage you to consult directly with the Luxembourg Ministry of Justice or a citizenship specialist.',
+			'headline' => 'Your Luxembourg connection goes back further than this quiz can.',
+			'body'     => 'This quiz follows a limited number of generations. That doesn’t mean you’re ineligible: Article 7 has no limit on generations, as long as nationality passed down without a break from an ancestor born in 1815 or later. Bring your family tree to one of our workshops, or contact the Ministry of Justice.',
 			'type'     => null,
 		],
 		'outcome_article7' => [
-			'headline' => 'It looks like you may qualify through Article 7 (Direct Descent).',
-			'body'     => 'Based on your answers, your Luxembourgish bloodline appears to have passed unbroken from generation to generation. Under Article 7 of the Luxembourg Nationality Act, you likely already hold citizenship by birthright—you simply need to formally claim and register it. The process is handled entirely by mail; there is no language test, no travel to Luxembourg, and no residency requirement. Your qualifying ancestor must have been born between 1815 and 1946 within the borders of modern-day Luxembourg (not the former Belgian Luxembourg province).',
+			'headline' => 'It looks like you may qualify through Article 7.',
+			'body'     => 'Based on your answers, Luxembourg nationality appears to have passed down to you without a break. If so, Luxembourg’s law already considers you a citizen, and you’re asking the government to recognize it. You apply by mail to the Ministry of Justice. There’s no language test, residency requirement or trip to Luxembourg.',
 			'type'     => 'article7',
 		],
 		'outcome_article23_living' => [
 			'headline' => 'It looks like you may qualify through Article 23.',
-			'body'     => 'Because a female ancestor in your line passed citizenship to a child born before 1969, the direct Article 7 line was technically broken under the law of that era. Article 23 exists specifically to address this situation. However, it’s a two-step process: your living parent or grandparent must first be formally recognized as a Luxembourg citizen through their own Article 7 application. Once they receive recognition, you can then apply for nationality through Article 23. Note: Article 23 extends only one generation—the connecting relative must be your parent or grandparent, not a great-grandparent. The Article 23 process requires an in-person appointment at the Luxembourg Ministry of Justice in Luxembourg City, with roughly a four-month waiting period.',
+			'body'     => 'Your parent or grandparent appears to be a Luxembourg citizen by descent, but the law at the time didn’t let that nationality pass all the way to you. Article 23 is for people in your situation. First, your relative needs a certificate of nationality from the Ministry of Justice. If they don’t have one yet, they apply for it by mail under Article 7. Then you apply in person at the Bierger-Center in Luxembourg City. Your citizenship takes effect four months after the Ministry of Justice receives your application. Your children and grandchildren may depend on you for their own eligibility, so if you don’t apply, their path through this line could end with you.',
 			'type'     => 'article23',
 		],
 		'outcome_article23_deceased' => [
-			'headline' => 'It looks like you may qualify through the Article 7 + Article 23 (Posthumous) pathway.',
-			'body'     => 'Because a female ancestor in your line passed citizenship to a child born before 1969, the direct Article 7 line was technically broken. However, a two-phase process may still be available. In Phase 1, you petition for posthumous recognition of your late parent or grandparent as someone who would have qualified for Luxembourg nationality under Article 7. If granted, their citizenship is recognized retroactively. In Phase 2, you then apply for nationality yourself under Article 23. This pathway is more involved, but it has been successfully completed by other Americans navigating the same situation. An in-person appointment in Luxembourg City will be required.',
+			'headline' => 'It looks like you may qualify through Article 7 + 23.',
+			'body'     => 'Your late parent or grandparent appears to have been a Luxembourg citizen by descent, but the law at the time didn’t let that nationality pass all the way to you. There are two steps. First, you ask the Ministry of Justice by mail for a certificate of nationality in your relative’s name. Then you use it to apply under Article 23, in person at the Bierger-Center in Luxembourg City. Your citizenship takes effect four months after the Ministry of Justice receives your application. Your children and grandchildren may depend on you for their own eligibility, so if you don’t apply, their path through this line could end with you.',
 			'type'     => 'article23',
 		],
+		'outcome_after_last_link_living' => [
+			'headline' => 'Someone else in your family may need to go first.',
+			'body'     => 'Article 23 reaches back only as far as a grandparent, and the closest Luxembourg citizen in this line appears to be further back than that. But your living parent or grandparent may be able to become a citizen through Article 23. If they do, you could then apply through them. They have to apply themselves, during their lifetime; nobody can do it for them later. If this is your family, talk to them soon.',
+			'type'     => null,
+		],
+		'outcome_after_last_link_closed' => [
+			'headline' => 'This line may be out of reach.',
+			'body'     => 'Article 23 reaches back only as far as a grandparent, and the closest Luxembourg citizen in this line appears to be further back than that. Based on your answers, there may not be a living relative who can bridge the gap. If you have Luxembourgish ancestors on another side of your family, take the quiz again for that line. You can also bring your family tree to one of our workshops or ask the Ministry of Justice.',
+			'type'     => null,
+		],
 	];
+}
+
+/**
+ * Shown under any result except Article 7 when the visitor answered "Both" at
+ * either step: the quiz follows only one of the two lines, and the other might
+ * do better. Kept here, like the outcomes, so screen and email match.
+ */
+function lcq_both_note(): string {
+	return 'You told us both sides of a couple in your family were Luxembourgish. We followed only one of them. Take the quiz again with the other one; you may get a different answer.';
 }
 
 /**
@@ -107,7 +126,7 @@ function lcq_lineage_text( array $lineage, ?bool $user_before_1969 ): string {
 
 	$lines = [ 'Your lineage:' ];
 	if ( null !== $user_before_1969 ) {
-		$lines[] = '- You (' . ( $user_before_1969 ? 'born before 1969' : 'born after 1969' ) . ')';
+		$lines[] = '- You (' . ( $user_before_1969 ? 'born before 1969' : 'born in or after 1969' ) . ')';
 	}
 
 	foreach ( array_values( $lineage ) as $i => $person ) {
@@ -115,7 +134,7 @@ function lcq_lineage_text( array $lineage, ?bool $user_before_1969 ): string {
 		$parts  = [ lcq_gen_label( $i, $gender ) ];
 
 		if ( isset( $person['b69'] ) && null !== $person['b69'] ) {
-			$parts[] = $person['b69'] ? 'born before 1969' : 'born after 1969';
+			$parts[] = $person['b69'] ? 'born before 1969' : 'born in or after 1969';
 		}
 		if ( ! empty( $person['lux'] ) ) {
 			$parts[] = 'born in Luxembourg';
@@ -162,8 +181,8 @@ add_action( 'wp_enqueue_scripts', 'lcq_enqueue_quiz_scripts' );
 function lcq_enqueue_quiz_scripts() {
     global $post;
     if ( is_a( $post, 'WP_Post' ) && has_shortcode( $post->post_content, 'luxembourg_eligibility_quiz' ) ) {
-        wp_enqueue_style( 'lcq-quiz-styles', plugin_dir_url( __FILE__ ) . 'lcq-styles.css', array(), '2.1' );
-        wp_enqueue_script( 'lcq-quiz-script', plugin_dir_url( __FILE__ ) . 'lcq-quiz.js', array(), '2.1', true );
+        wp_enqueue_style( 'lcq-quiz-styles', plugin_dir_url( __FILE__ ) . 'lcq-styles.css', array(), '2.2' );
+        wp_enqueue_script( 'lcq-quiz-script', plugin_dir_url( __FILE__ ) . 'lcq-quiz.js', array(), '2.2', true );
 
         // Outcome copy travels to the browser from here, so the screen renders
         // exactly the words the email will contain.
@@ -180,6 +199,7 @@ function lcq_enqueue_quiz_scripts() {
             'ajax_url'    => admin_url( 'admin-ajax.php' ),
             'nonce'       => wp_create_nonce( 'lcq_email_nonce' ),
             'outcomes'    => $outcomes,
+            'both_note'   => lcq_both_note(),
             'offer_optin' => function_exists( 'tclas_signup_begin_double_optin' ),
         ) );
     }
@@ -277,6 +297,10 @@ function lcq_handle_email_submission() {
         $body .= $lineage_text . "\n\n";
     }
     $body .= $outcome['body'] . "\n\n";
+    $chose_both = ! empty( $_POST['chose_both'] ) && filter_var( wp_unslash( $_POST['chose_both'] ), FILTER_VALIDATE_BOOLEAN );
+    if ( $chose_both && 'outcome_article7' !== $key ) {
+        $body .= lcq_both_note() . "\n\n";
+    }
     $body .= "— — —\n";
     $body .= "This quiz is strictly informational and does not constitute legal advice. It is not written or reviewed by an attorney. Luxembourg citizenship law is complex and individual circumstances vary. For a conclusive determination, please contact the Luxembourg Ministry of Justice: https://mj.gouvernement.lu/en/particuliers/nationalite.html\n";
 

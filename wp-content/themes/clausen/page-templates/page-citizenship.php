@@ -39,7 +39,7 @@ get_header();
 					<div class="tclas-citizenship-lede"><?php echo wp_kses_post( $cit_lede ); ?></div>
 				<?php else : ?>
 					<p class="tclas-citizenship-lede">
-						<?php esc_html_e( 'Under the Law of June 8, 2017 on Luxembourgish nationality — amended and expanded in 2021 — descendants of Luxembourg citizens may be eligible to recover or obtain citizenship. The pathway is open to multiple generations of descendants, whether your ancestor emigrated in the 1880s or the 1950s.', 'tclas' ); ?>
+						<?php esc_html_e( 'Under Luxembourg\'s nationality law of March 8, 2017, many descendants of Luxembourgers can have their citizenship recognized or apply for it.', 'tclas' ); ?>
 					</p>
 				<?php endif; ?>
 				<?php if ( $cit_lede_2 ) : ?>
@@ -67,16 +67,7 @@ get_header();
 					<?php echo do_shortcode( '[luxembourg_eligibility_quiz]' ); ?>
 					<noscript>
 						<div class="tclas-quiz-noscript">
-							<p><strong><?php esc_html_e( 'The interactive quiz needs JavaScript. Here\'s the short version:', 'tclas' ); ?></strong></p>
-							<ul>
-								<li><?php echo wp_kses_post( __( '<strong>Article 7 (direct descent):</strong> you may qualify through an unbroken line of descent from a Luxembourg ancestor. Applications are made by mail through the consulate.', 'tclas' ) ); ?></li>
-								<li><?php echo wp_kses_post( __( '<strong>Article 23 (maternal line):</strong> you may qualify through a female ancestor born before 1969, via an in-person appointment in Luxembourg.', 'tclas' ) ); ?></li>
-							</ul>
-							<p><?php printf(
-								/* translators: %s: URL of the "what to do next" resources section */
-								wp_kses( __( 'See <a href="%s">what to do next</a> below, or contact us if you have questions.', 'tclas' ), [ 'a' => [ 'href' => [] ] ] ),
-								esc_url( '#resources' )
-							); ?></p>
+							<p><?php esc_html_e( 'This quiz needs JavaScript. Turn it on in your browser and reload the page to take the quiz. The common questions and next steps below work without it.', 'tclas' ); ?></p>
 						</div>
 					</noscript>
 				</div>
@@ -103,7 +94,7 @@ get_header();
 				</button>
 				<div class="tclas-faq-content">
 					<div class="tclas-faq-body">
-						<p><strong>In 1969, Luxembourg law changed.</strong> Before that year, mothers could not pass citizenship to their children. After 1969, they could.</p>
+						<p>Luxembourg nationality used to pass only through fathers. A 1986 law let mothers pass it on too, and applied that to children born on or after January 1, 1969. What matters is the child's date of birth, not the mother's.</p>
 
 						<div class="tclas-faq-demo">
 							<div class="tclas-faq-demo-row">
@@ -132,7 +123,7 @@ get_header();
 							</div>
 						</div>
 
-						<p class="tclas-faq-note"><strong>TL;DR:</strong> Same person, two different routes. One is straightforward (Article 7). One requires an extra step (Article 23). The quiz will figure out which one applies to you.</p>
+						<p class="tclas-faq-note"><strong>TL;DR:</strong> If every link in your line passed nationality on, it's Article 7. If the line broke, but your parent or grandparent was a citizen, it's Article 23.</p>
 					</div>
 				</div>
 			</div>
@@ -161,7 +152,7 @@ get_header();
 							</div>
 							<div class="tclas-faq-check tclas-faq-check--yes">
 								<i class="bi bi-check-lg tclas-faq-check-icon" aria-hidden="true"></i>
-								<span class="tclas-faq-check-text"><strong>English</strong> works fine with consulates</span>
+								<span class="tclas-faq-check-text"><strong>English</strong> works for most of the process</span>
 							</div>
 						</div>
 						<p class="tclas-faq-note"><strong>Why?</strong> Luxembourg citizenship by descent is about proving your ancestry, not integration. No civics exam, no residency requirement, no language barrier.</p>
@@ -212,43 +203,70 @@ get_header();
 					<div class="tclas-faq-body">
 						<div class="tclas-faq-pathway">
 							<div class="tclas-faq-pathway-col">
-								<h4>Article 7 (Direct Descent)</h4>
+								<h4>Article 7 (Recognition)</h4>
 								<div class="tclas-faq-pathway-box tclas-faq-pathway-box--primary">
 									<div class="tclas-faq-pathway-step">
 										<span class="tclas-faq-pathway-num">1</span>
-										<span>Unbroken male line from ancestor</span>
+										<span>Nationality passed down to you without a break</span>
 									</div>
 									<div class="tclas-faq-pathway-step">
 										<span class="tclas-faq-pathway-num">2</span>
-										<span>Apply to consulate by mail</span>
+										<span>Apply by mail to the Ministry of Justice</span>
 									</div>
 									<div class="tclas-faq-pathway-step">
 										<span class="tclas-faq-pathway-num">3</span>
-										<span>Citizenship granted (no travel needed)</span>
+										<span>Receive a certificate of nationality (no travel needed)</span>
 									</div>
 								</div>
-								<p class="tclas-faq-pathway-note"><i class="bi bi-clock" aria-hidden="true"></i> ~12–24 months</p>
 							</div>
 							<div class="tclas-faq-pathway-col">
-								<h4>Article 23 (Female Ancestor)</h4>
+								<h4>Article 23 (Option)</h4>
 								<div class="tclas-faq-pathway-box tclas-faq-pathway-box--secondary">
 									<div class="tclas-faq-pathway-step">
 										<span class="tclas-faq-pathway-num">1</span>
-										<span>Female ancestor born before 1969</span>
+										<span>Your parent or grandparent is or was a citizen</span>
 									</div>
 									<div class="tclas-faq-pathway-step">
 										<span class="tclas-faq-pathway-num">2</span>
-										<span>In-person appointment in Luxembourg</span>
+										<span>Apply in person in Luxembourg City, with a confirmed appointment</span>
 									</div>
 									<div class="tclas-faq-pathway-step">
 										<span class="tclas-faq-pathway-num">3</span>
-										<span>Citizenship granted after interview</span>
+										<span>Citizenship takes effect four months after the ministry receives your application</span>
 									</div>
 								</div>
-								<p class="tclas-faq-pathway-note"><i class="bi bi-clock" aria-hidden="true"></i> ~4–6 months (if eligible)</p>
 							</div>
 						</div>
 						<p class="tclas-faq-note"><strong>The quiz will tell you which one applies.</strong></p>
+					</div>
+				</div>
+			</div>
+
+			<!-- FAQ Item 5: Article 89 -->
+			<div class="tclas-faq-item">
+				<button class="tclas-faq-header" aria-expanded="false">
+					<i class="bi bi-hourglass-bottom tclas-faq-icon" aria-hidden="true"></i>
+					<span class="tclas-faq-question">What about Article 89?</span>
+					<span class="tclas-faq-toggle" aria-hidden="true">+</span>
+				</button>
+				<div class="tclas-faq-content">
+					<div class="tclas-faq-body">
+						<p>Article 89 was for descendants of an ancestor who was a Luxembourger on January 1, 1900. It closed on December 31, 2025, and new requests are no longer accepted. Articles 7 and 23 are still open and have no deadline.</p>
+					</div>
+				</div>
+			</div>
+
+			<!-- FAQ Item 6: Last one who qualifies -->
+			<div class="tclas-faq-item">
+				<button class="tclas-faq-header" aria-expanded="false">
+					<i class="bi bi-people tclas-faq-icon" aria-hidden="true"></i>
+					<span class="tclas-faq-question">Could I be the last one who qualifies?</span>
+					<span class="tclas-faq-toggle" aria-hidden="true">+</span>
+				</button>
+				<div class="tclas-faq-content">
+					<div class="tclas-faq-body">
+						<p>Yes. Article 23 reaches back only as far as a grandparent. If you qualify through a grandparent and your parent isn't a citizen, your children can't qualify through this line unless you become a citizen first.</p>
+						<p>If it's your great-grandparent who qualifies, your parent or grandparent has to become a citizen before you can apply. They have to do it themselves, during their lifetime.</p>
 					</div>
 				</div>
 			</div>
@@ -286,7 +304,7 @@ get_header();
 							<div class="tclas-step__body">
 								<strong class="tclas-step__title"><?php esc_html_e( 'Gather your documentation', 'tclas' ); ?></strong>
 								<p class="tclas-step__text">
-									<?php esc_html_e( 'You\'ll need birth, marriage, and death records for yourself and each Luxembourg ancestor in your lineage. Your local vital records office handles U.S. records; Luxembourg\'s National Archives (ANLux) holds records from the Grand Duchy.', 'tclas' ); ?>
+									<?php esc_html_e( 'You\'ll need birth, marriage, and death records for yourself and each Luxembourg ancestor in your lineage. State and county vital records offices handle U.S. records; Luxembourg\'s National Archives holds records from the Grand Duchy.', 'tclas' ); ?>
 								</p>
 							</div>
 						</li>
@@ -310,10 +328,11 @@ get_header();
 						<li class="tclas-step">
 							<span class="tclas-step__num" aria-hidden="true">3</span>
 							<div class="tclas-step__body">
-								<strong class="tclas-step__title"><?php esc_html_e( 'Contact the Luxembourg consulate', 'tclas' ); ?></strong>
-								<p class="tclas-step__text">
-									<?php esc_html_e( 'U.S. residents apply through a Luxembourg diplomatic post. Minnesota residents are typically served by the Consulate General in Chicago, or the embassy in Washington, D.C. for some cases.', 'tclas' ); ?>
-								</p>
+								<strong class="tclas-step__title"><?php esc_html_e( 'Contact the Luxembourg government', 'tclas' ); ?></strong>
+								<div class="tclas-step__text">
+									<p><?php echo wp_kses_post( __( '<strong>Article 7:</strong> Mail your application to the Ministry of Justice\'s Nationality Office, 13, rue Erasme, L-1468 Luxembourg. Questions: <a href="mailto:nationalite@mj.public.lu">nationalite@mj.public.lu</a>.', 'tclas' ) ); ?></p>
+									<p><?php echo wp_kses_post( __( '<strong>Article 23:</strong> Email scans of your documents to the Bierger-Center in Luxembourg City at <a href="mailto:bc-indigenat@vdl.lu">bc-indigenat@vdl.lu</a>. They confirm appointments only after they\'ve validated your application, so don\'t book nonrefundable travel until you hear back.', 'tclas' ) ); ?></p>
+								</div>
 							</div>
 						</li>
 
@@ -322,7 +341,7 @@ get_header();
 							<div class="tclas-step__body">
 								<strong class="tclas-step__title"><?php esc_html_e( 'Submit your application', 'tclas' ); ?></strong>
 								<p class="tclas-step__text">
-									<?php esc_html_e( 'Applications are processed by Luxembourg\'s SCAS (Service Central d\'Assistance Sociale). Processing times vary by pathway — plan for about 4 to 6 months for Article 23 (maternal-line) cases and 12 to 24 months for Article 7 (direct descent). The consulate will guide you through required forms and notarization.', 'tclas' ); ?>
+									<?php esc_html_e( 'The Ministry of Justice processes both kinds of applications. Article 7 is handled by mail. For Article 23, bring your original documents to your appointment; citizenship takes effect four months after the ministry receives your application.', 'tclas' ); ?>
 								</p>
 							</div>
 						</li>

@@ -30,7 +30,10 @@
 		isAdopted:          null,   // boolean
 		chosenSide:         null,   // 'mom'|'dad'
 		lineage:            [],     // { label, gender ('f'|'m'), bornBefore1969, bornInLux }
-		genIndex:           0       // 0 = parent done; 1+ = grandparent onward
+		genIndex:           0,      // 0 = parent; 1 = grandparent; 2+ = great-grandparents
+		// Step 3 — Evaluation
+		citizenIndex:       null,   // lineage index of the closest citizen by descent
+		choseBoth:          false   // "Both" picked at choose_side or gen_gender
 	});
 
 	let state   = freshState();
@@ -200,7 +203,7 @@
 		// "You" node — always first
 		lineageListEl.appendChild(buildNode('You', [
 			state.userBornBefore1969 === true  ? 'Born before 1969' : null,
-			state.userBornBefore1969 === false ? 'Born after 1969'  : null
+			state.userBornBefore1969 === false ? 'Born in or after 1969'  : null
 		], 'done'));
 
 		// Each lineage person
@@ -210,7 +213,7 @@
 
 			var tags = [];
 			if (person.bornBefore1969 === true)  tags.push('Born before 1969');
-			if (person.bornBefore1969 === false) tags.push('Born after 1969');
+			if (person.bornBefore1969 === false) tags.push('Born in or after 1969');
 			if (person.bornInLux === true)        tags.push('Born in Luxembourg');
 
 			var ns = 'done';
@@ -238,7 +241,7 @@
 
 		list.appendChild(buildNode('You', [
 			state.userBornBefore1969 === true  ? 'Born before 1969' : null,
-			state.userBornBefore1969 === false ? 'Born after 1969'  : null
+			state.userBornBefore1969 === false ? 'Born in or after 1969'  : null
 		], 'done'));
 
 		for (var i = 0; i <= state.genIndex; i++) {
@@ -246,7 +249,7 @@
 			if (!person) continue;
 			var tags = [];
 			if (person.bornBefore1969 === true)  tags.push('Born before 1969');
-			if (person.bornBefore1969 === false) tags.push('Born after 1969');
+			if (person.bornBefore1969 === false) tags.push('Born in or after 1969');
 			if (person.bornInLux === true)        tags.push('Born in Luxembourg');
 			var ns = person.bornInLux === true ? 'lux' : 'done';
 			list.appendChild(buildNode(person.label, tags, ns));
@@ -288,8 +291,8 @@
 		if (state.userBornBefore1969) {
 			// Parent is older → definitely born before 1969
 			state.lineage[0].bornBefore1969 = true;
-			state.genIndex = 1;
-			renderStep('gen_gender');
+			state.genIndex = 0;
+			renderStep('gen_country');
 		} else {
 			renderStep('parent_born');
 		}
@@ -456,6 +459,7 @@
 				}, 'neutral');
 				addOptionBtn('Both', () => {
 					pushHistory('choose_side');
+					state.choseBoth = true;
 					renderStep('choose_side_both');
 				}, 'neutral');
 
@@ -499,14 +503,14 @@
 				addOptionBtn('Before 1969', () => {
 					pushHistory('parent_born');
 					state.lineage[0].bornBefore1969 = true;
-					state.genIndex = 1;
-					renderStep('gen_gender');
+					state.genIndex = 0;
+					renderStep('gen_country');
 				}, 'neutral');
 				addOptionBtn('In or after 1969', () => {
 					pushHistory('parent_born');
 					state.lineage[0].bornBefore1969 = false;
-					state.genIndex = 1;
-					renderStep('gen_gender');
+					state.genIndex = 0;
+					renderStep('gen_country');
 				}, 'neutral');
 
 				addBackButton();
@@ -555,6 +559,7 @@
 				// If both were Luxembourgish, trace via the male line for the clearest path.
 				addOptionBtn('Both', () => {
 					pushHistory('gen_gender');
+					state.choseBoth = true;
 					state.lineage[state.genIndex] = {
 						label:          maleLabel,
 						gender:         'm',
@@ -624,16 +629,43 @@
 		living_check: {
 			progress: 90,
 			render: () => {
+				var label = state.lineage[state.citizenIndex].label;
 				questionEl.innerHTML =
-					'Is the parent or grandparent who passes this Luxembourgish lineage ' +
-					'to you <strong>currently living</strong>?';
+					'Is your <strong>' + label + '</strong> currently living?';
 				buttonsEl.innerHTML = '';
 
-				addOptionBtn('Yes, they are living', () => {
+				addOptionBtn('Yes', () => {
 					renderStep('outcome_article23_living');
 				}, 'yes');
-				addOptionBtn('No, they have passed', () => {
+				addOptionBtn('No', () => {
 					renderStep('outcome_article23_deceased');
+				}, 'no');
+
+				addBackButton();
+			}
+		},
+
+		// The closest citizen is a great- or great-great-grandparent: too far
+		// back for Article 23, but a living relative in between may be able to
+		// opt in first and become the user's link.
+		link_living_check: {
+			progress: 90,
+			render: () => {
+				if (state.citizenIndex === 2) {
+					questionEl.innerHTML =
+						'Is your <strong>' + state.lineage[0].label + '</strong> or your <strong>' +
+						state.lineage[1].label + '</strong> on this side currently living?';
+				} else {
+					questionEl.innerHTML =
+						'Is your <strong>' + state.lineage[1].label + '</strong> on this side currently living?';
+				}
+				buttonsEl.innerHTML = '';
+
+				addOptionBtn('Yes', () => {
+					renderStep('outcome_after_last_link_living');
+				}, 'yes');
+				addOptionBtn('No', () => {
+					renderStep('outcome_after_last_link_closed');
 				}, 'no');
 
 				addBackButton();
@@ -691,6 +723,16 @@
 		outcome_article23_deceased: {
 			progress: 100,
 			render: () => renderOutcome('outcome_article23_deceased')
+		},
+
+		outcome_after_last_link_living: {
+			progress: 100,
+			render: () => renderOutcome('outcome_after_last_link_living')
+		},
+
+		outcome_after_last_link_closed: {
+			progress: 100,
+			render: () => renderOutcome('outcome_after_last_link_closed')
 		}
 	};
 
@@ -706,33 +748,37 @@
 	}
 
 	// ── Evaluation Logic ─────────────────────────────────────────────────
-	function evaluateEligibility() {
-		var lineBroken = false;
-
-		// Build chronological chain: [Lux ancestor → … → parent → you]
-		var chain  = state.lineage.slice(0, state.genIndex + 1);
-		var chrono = [].concat(chain).reverse();
-		chrono.push({
-			label:          'you',
-			gender:         null,
-			bornBefore1969: state.userBornBefore1969
-		});
-
-		for (var i = 0; i < chrono.length - 1; i++) {
-			var sender   = chrono[i];
-			var receiver = chrono[i + 1];
-
-			// The 1969 Rule: a female ancestor whose child was born before 1969
-			// could not transmit citizenship under the law at that time.
-			if (sender.gender === 'f' && receiver.bornBefore1969) {
-				lineBroken = true;
-			}
+	// Before 1969 a mother couldn't pass nationality to her child (the 1986
+	// law fixed this only for children born on or after January 1, 1969).
+	// It matters WHERE the line broke, because Article 23 reaches back only
+	// to a parent or grandparent. So find the closest person in the line who
+	// is a citizen by descent.
+	//
+	// lineage[0] = parent, [1] = grandparent, [2] = great-grandparent ...
+	// lineage[genIndex] = the ancestor born in Luxembourg.
+	// Returns the index of the closest citizen, or -1 if it's the user.
+	function closestCitizenIndex(lineage, genIndex, userBornBefore1969) {
+		function passes(sender, receiverBornBefore1969) {
+			return !(sender.gender === 'f' && receiverBornBefore1969);
 		}
+		var k = genIndex;
+		while (k > 0 && passes(lineage[k], lineage[k - 1].bornBefore1969)) k--;
+		if (k === 0 && passes(lineage[0], userBornBefore1969)) return -1;
+		return k;
+	}
 
-		if (lineBroken) {
-			renderStep('living_check');
+	function evaluateEligibility() {
+		var k = closestCitizenIndex(state.lineage, state.genIndex, state.userBornBefore1969);
+		state.citizenIndex = k;
+
+		if (k === -1) {
+			renderStep('outcome_article7');          // the user
+		} else if (k <= 1) {
+			renderStep('living_check');              // parent or grandparent → Article 23
+		} else if (k <= 3) {
+			renderStep('link_living_check');         // someone in between may go first
 		} else {
-			renderStep('outcome_article7');
+			renderStep('outcome_after_last_link_closed');
 		}
 	}
 
@@ -771,6 +817,17 @@
 		bodyEl.className   = 'cq_outcome_body';
 		bodyEl.textContent = bodyText;
 		buttonsEl.appendChild(bodyEl);
+
+		// "Both" was answered somewhere, so only one of two Luxembourgish lines
+		// was followed. Article 7 can't be beaten; anything else might be.
+		var bothNote = (typeof lcqData !== 'undefined') ? lcqData.both_note : '';
+		var showBothNote = state.choseBoth && outcomeKey !== 'outcome_article7' && bothNote;
+		if (showBothNote) {
+			var bothEl = document.createElement('p');
+			bothEl.className   = 'cq_outcome_body';
+			bothEl.textContent = bothNote;
+			buttonsEl.appendChild(bothEl);
+		}
 
 		// Legal disclaimer
 		buttonsEl.insertAdjacentHTML('beforeend', '\
@@ -831,6 +888,9 @@
 			payload.append('lineage', JSON.stringify(buildLineagePayload()));
 			if (state.userBornBefore1969 !== null) {
 				payload.append('user_before_1969', state.userBornBefore1969 ? '1' : '0');
+			}
+			if (state.choseBoth) {
+				payload.append('chose_both', '1');
 			}
 			if (subscribeEl && subscribeEl.checked) {
 				payload.append('subscribe', '1');
